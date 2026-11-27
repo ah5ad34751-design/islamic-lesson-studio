@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0f4c44">
+  <title>مصنع الدروس والمحاضرات</title>
+  <meta name="description" content="من المصادر العلمية إلى الدروس والمحاضرات الموثقة">
+  <link rel="manifest" href="manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="app-header">
+    <button id="navToggle" class="icon-btn" aria-label="فتح القائمة" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">📖</div>
+      <div>
+        <h1 class="brand-name">مصنع الدروس والمحاضرات</h1>
+        <p class="brand-slogan">من المصادر العلمية إلى الدروس والمحاضرات الموثقة</p>
+      </div>
+    </div>
+    <span class="phase-badge">المرحلة A</span>
+  </header>
+
+  <div id="overlay" class="overlay" hidden></div>
+
+  <nav id="sideNav" class="side-nav" aria-label="التنقل الرئيسي">
+    <ul class="nav-list" id="navList">
+      <li><a href="#/dashboard" data-route="dashboard"><span class="nav-ico">🏠</span> لوحة التحكم</a></li>
+      <li><a href="#/library" data-route="library"><span class="nav-ico">📚</span> مكتبتي العلمية</a></li>
+      <li><a href="#/new-lesson" data-route="new-lesson"><span class="nav-ico">✍️</span> إنشاء درس جديد</a></li>
+      <li><a href="#/lecture" data-route="lecture"><span class="nav-ico">🎤</span> إنشاء محاضرة</a></li>
+      <li><a href="#/collect" data-route="collect"><span class="nav-ico">🔍</span> جمع المادة العلمية</a></li>
+      <li><a href="#/benefits" data-route="benefits"><span class="nav-ico">💎</span> مختبر الفوائد والنقول</a></li>
+      <li><a href="#/evidence" data-route="evidence"><span class="nav-ico">🏛️</span> مكتبة الشواهد والقصص</a></li>
+      <li><a href="#/axes" data-route="axes"><span class="nav-ico">🧭</span> بناء المحاور</a></li>
+      <li><a href="#/write" data-route="write"><span class="nav-ico">📝</span> كتابة الدرس</a></li>
+      <li><a href="#/qa" data-route="qa"><span class="nav-ico">❓</span> الأسئلة والأنشطة</a></li>
+      <li><a href="#/export" data-route="export"><span class="nav-ico">📤</span> إخراج الملفات</a></li>
+      <li><a href="#/archive" data-route="archive"><span class="nav-ico">🗂️</span> أرشيف الدروس</a></li>
+      <li><a href="#/settings" data-route="settings"><span class="nav-ico">⚙️</span> الإعدادات</a></li>
+    </ul>
+    <p class="nav-privacy">🔒 كتبك وبياناتك محفوظة محلياً في هذا المتصفح، ولا تُرسل إلى أي خدمة خارجية دون موافقتك الصريحة.</p>
+  </nav>
+
+  <main id="main" class="main">
+
+    <!-- ============ لوحة التحكم ============ -->
+    <section id="view-dashboard" class="view" hidden>
+      <h2 class="view-title">لوحة التحكم</h2>
+      <div class="stats-grid">
+        <div class="stat-card"><span class="stat-num" id="statBooks">0</span><span class="stat-label">كتاب في المكتبة</span></div>
+        <div class="stat-card"><span class="stat-num" id="statLessons">0</span><span class="stat-label">مشروع درس</span></div>
+        <div class="stat-card"><span class="stat-num" id="statStorage">0</span><span class="stat-label">مساحة مستخدمة</span></div>
+      </div>
+      <div class="quick-actions">
+        <a class="btn btn-primary" href="#/library">📚 إضافة كتب من الهاتف</a>
+        <a class="btn btn-secondary" href="#/new-lesson">✍️ إنشاء درس جديد</a>
+      </div>
+      <h3 class="section-title">أحدث مشاريع الدروس</h3>
+      <div id="dashRecentLessons" class="cards-list"></div>
+      <h3 class="section-title">حالة المشروع</h3>
+      <div class="phase-box">
+        <p><strong>مكتمل (المرحلة A):</strong> الواجهة، لوحة التحكم، مكتبة الكتب مع الرفع من الهاتف، التخزين المحلي الخاص.</p>
+        <p><strong>التالي (المرحلة B):</strong> استخراج النصوص من PDF وDOCX وEPUB، وقراءة الكتب داخل التطبيق.</p>
+      </div>
+    </section>
+
+    <!-- ============ مكتبتي العلمية ============ -->
+    <section id="view-library" class="view" hidden>
+      <h2 class="view-title">مكتبتي العلمية</h2>
+      <p class="hint">ارفع كتبك مباشرة من مدير الملفات في هاتفك. تُحفظ الملفات في متصفحك فقط (IndexedDB) وتبقى متاحة بعد إغلاق الموقع دون إعادة رفع.</p>
+
+      <div class="upload-area" id="uploadArea">
+        <input type="file" id="bookInput" accept=".pdf,.docx,.epub,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/epub+zip" multiple hidden>
+        <button class="btn btn-primary btn-lg" id="uploadBtn">📤 رفع كتب (PDF / DOCX / EPUB)</button>
+        <p class="hint">يمكنك اختيار كتاب واحد أو عدة كتب معاً</p>
+      </div>
+
+      <div id="uploadStatus" class="upload-status" hidden></div>
+
+      <div class="toolbar">
+        <input type="search" id="bookSearch" class="input" placeholder="🔎 ابحث عن كتاب بالاسم أو المؤلف...">
+        <select id="bookFilterCategory" class="input select-auto" aria-label="تصفية حسب المجال">
+          <option value="">كل المجالات</option>
+        </select>
+      </div>
+
+      <div id="booksList" class="cards-list"></div>
+      <p id="booksEmpty" class="empty-msg">لا توجد كتب بعد. ابدأ برفع أول كتاب.</p>
+    </section>
+
+    <!-- ============ إنشاء درس جديد ============ -->
+    <section id="view-new-lesson" class="view" hidden>
+      <h2 class="view-title">إنشاء درس جديد</h2>
+      <p class="hint">هذا النموذج ينشئ <strong>مشروع درس</strong> يُحفظ في أرشيفك، وستُبنى عليه خطوات المراحل القادمة (الخطة، جمع المادة، الفوائد، بناء الدرس).</p>
+      <form id="lessonForm" class="form" novalidate>
+        <div class="form-row">
+          <label class="field">
+            <span class="field-label">نوع الدرس / المحاضرة *</span>
+            <select name="type" required class="input">
+              <option value="">اختر النوع...</option>
+              <option value="doc_scholarly">درس علمي موثق</option>
+              <option value="faith_edu">درس إيماني وتربوي</option>
+              <option value="self_purification">درس في تزكية النفس</option>
+              <option value="tafsir">درس في التفسير والتدبر</option>
+              <option value="seerah_history">درس في السيرة والتاريخ</option>
+              <option value="ethics">درس في الأخلاق والآداب</option>
+              <option value="students">درس للطلاب</option>
+              <option value="general_lecture">محاضرة عامة</option>
+              <option value="story_lecture">محاضرة قصصية</option>
+              <option value="khutbah">خطبة وموعظة</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">
+          <span class="field-label">عنوان الدرس *</span>
+          <input type="text" name="title" required class="input" placeholder="مثال: صفات المقبلين على رمضان">
+        </label>
+        <label class="field">
+          <span class="field-label">موضوع الدرس</span>
+          <textarea name="topic" class="input" rows="3" placeholder="اشرح الموضوع الذي تريد معالجته، والسؤال الرئيسي الذي يجيب عنه الدرس..."></textarea>
+        </label>
+        <div class="form-row form-row-2">
+          <label class="field">
+            <span class="field-label">الفئة المستهدفة</span>
+            <select name="audience" class="input">
+              <option value="general">عامة الناس</option>
+              <option value="students">طلاب العلم</option>
+              <option value="beginners">مبتدئون</option>
+              <option value="advanced">متقدمون / متخصصون</option>
+              <option value="youth">الشباب</option>
+              <option value="women">نساء</option>
+              <option value="kids">أطفال</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">مدة الدرس</span>
+            <select name="duration" class="input">
+              <option value="10">10 دقائق</option>
+              <option value="20">20 دقيقة</option>
+              <option value="30">30 دقيقة</option>
+              <option value="45">45 دقيقة</option>
+              <option value="60">ساعة</option>
+              <option value="90">ساعة ونصف</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row form-row-2">
+          <label class="field">
+            <span class="field-label">مستوى التفصيل</span>
+            <select name="detailLevel" class="input">
+              <option value="summary">مختصر</option>
+              <option value="medium" selected>متوسط</option>
+              <option value="detailed">مفصل مع النقول الكاملة</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">نوع المادة العلمية</span>
+            <select name="materialType" class="input">
+              <option value="quran_tafsir">تفسير وعلوم القرآن</option>
+              <option value="hadith">الحديث وشرحه</option>
+              <option value="seerah">السيرة والتاريخ</option>
+              <option value="biographies">التراجم والطبقات</option>
+              <option value="zuhd">الزهد والرقائق</option>
+              <option value="ethics">الأخلاق والآداب</option>
+              <option value="tazkiyah">التزكية والسلوك</option>
+              <option value="education">التربية والتعليم</option>
+              <option value="mixed">متنوع</option>
+            </select>
+          </label>
+        </div>
+        <div class="form-row form-row-2">
+          <label class="field">
+            <span class="field-label">عدد المحاور المتوقع</span>
+            <input type="number" name="expectedAxes" class="input" min="1" max="12" value="4">
+          </label>
+          <label class="field">
+            <span class="field-label">عدد الفوائد المطلوبة</span>
+            <input type="number" name="wantedBenefits" class="input" min="0" max="30" value="5">
+          </label>
+        </div>
+        <label class="field">
+          <span class="field-label">أسلوب العرض</span>
+          <select name="style" class="input">
+            <option value="academic">أكاديمي موثق بالهوامش</option>
+            <option value="sermon">خطابي مؤثر</option>
+            <option value="teaching">تعليمي مبسط بالنقاط</option>
+            <option value="narrative">قصصي سردي</option>
+          </select>
+        </label>
+
+        <fieldset class="field">
+          <legend class="field-label">الكتب والمصادر المستخدمة في هذا الدرس</legend>
+          <div id="lessonBooksPicker" class="books-picker"><p class="hint">لا توجد كتب في المكتبة بعد. <a href="#/library">أضف كتباً أولاً</a>.</p></div>
+        </fieldset>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary btn-lg">💾 حفظ مشروع الدرس</button>
+          <button type="reset" class="btn btn-ghost">مسح النموذج</button>
+        </div>
+        <p id="lessonFormMsg" class="form-msg" role="status"></p>
+      </form>
+    </section>
+
+    <!-- ============ أقسام المراحل اللاحقة (قيد البناء بصدق) ============ -->
+    <section id="view-lecture" class="view" hidden><h2 class="view-title">إنشاء محاضرة</h2><div class="phase-box pending"><p>هذا القسم يُبنى في <strong>المرحلة E</strong> (بناء الدروس والمحاضرات). حالياً يمكنك إنشاء مشروع «محاضرة عامة / قصصية / خطبة» من صفحة <a href="#/new-lesson">إنشاء درس جديد</a>، وسيُعامل كمحاضرة في مراحل البناء.</p></div></section>
+    <section id="view-collect" class="view" hidden><h2 class="view-title">جمع المادة العلمية</h2><div class="phase-box pending"><p>محرك البحث داخل كتبك يُبنى في <strong>المرحلتين B وC</strong> بعد استخراج النصوص وفهرستها. لا نستبدل نصوصك الأصلية بأي ملخصات.</p></div></section>
+    <section id="view-benefits" class="view" hidden><h2 class="view-title">مختبر الفوائد والنقول</h2><div class="phase-box pending"><p>مختبر الفوائد يُبنى في <strong>المرحلة D</strong>: استخراج الفوائد من نصوصك المعتمدة مع فصل صريح بين النص المنقول والتحليل.</p></div></section>
+    <section id="view-evidence" class="view" hidden><h2 class="view-title">مكتبة الشواهد والقصص</h2><div class="phase-box pending"><p>تُبنى في <strong>المرحلة D</strong>. مبدأها الثابت: ميّز بين العثور على الرواية والحكم على صحتها، ولا تخترع التخريج ولا أرقام الصفحات.</p></div></section>
+    <section id="view-axes" class="view" hidden><h2 class="view-title">بناء المحاور</h2><div class="phase-box pending"><p>اقتراح الخطة واعتمادها يُبنى في <strong>المرحلة E</strong>. ولن يبدأ جمع المادة قبل اعتمادك للخطة.</p></div></section>
+    <section id="view-write" class="view" hidden><h2 class="view-title">كتابة الدرس</h2><div class="phase-box pending"><p>أداة بناء الدرس النهائي تُبنى في <strong>المرحلة E</strong> بعد اعتماد الخطة والمادة.</p></div></section>
+    <section id="view-qa" class="view" hidden><h2 class="view-title">الأسئلة والأنشطة</h2><div class="phase-box pending"><p>مولد الأسئلة المرتبط بمحتوى درسك الفعلي يُبنى في <strong>المرحلة F</strong>.</p></div></section>
+    <section id="view-export" class="view" hidden><h2 class="view-title">إخراج الملفات</h2><div class="phase-box pending"><p>التصدير إلى Word وPDF وTXT مع القوالب الخمسة يُبنى في <strong>المرحلة G</strong>.</p></div></section>
+
+    <!-- ============ أرشيف الدروس ============ -->
+    <section id="view-archive" class="view" hidden>
+      <h2 class="view-title">أرشيف الدروس</h2>
+      <div class="toolbar">
+        <input type="search" id="lessonSearch" class="input" placeholder="🔎 ابحث في مشاريع الدروس...">
+      </div>
+      <div id="archiveList" class="cards-list"></div>
+      <p id="archiveEmpty" class="empty-msg">لا توجد مشاريع دروس محفوظة بعد.</p>
+    </section>
+
+    <!-- ============ الإعدادات ============ -->
+    <section id="view-settings" class="view" hidden>
+      <h2 class="view-title">الإعدادات</h2>
+      <h3 class="section-title">الخصوصية والتخزين</h3>
+      <div class="phase-box">
+        <p>🔒 جميع الكتب والدروس تُخزن <strong>محلياً في متصفح هاتفك</strong> (IndexedDB). لا يرفع التطبيق أي ملف إلى أي خدمة خارجية، ولا يستخدم أي ذكاء اصطناعي دون موافقتك الصريحة لكل عملية.</p>
+        <p id="storageInfo">جارٍ حساب المساحة المستخدمة...</p>
+      </div>
+      <h3 class="section-title">بياناتي</h3>
+      <div class="quick-actions">
+        <button class="btn btn-secondary" id="exportDataBtn">⬇️ تصدير فهرس بياناتي (JSON)</button>
+        <button class="btn btn-danger" id="wipeDataBtn">🗑️ حذف جميع البيانات المحلية</button>
+      </div>
+      <h3 class="section-title">الخدمات السحابية (اختيارية - غير مفعلة)</h3>
+      <div class="phase-box pending">
+        <p><strong>Mistral API</strong> (تحليل النصوص وبناء الدروس) و<strong>Supabase</strong> (مزامنة سحابية خاصة بك) غير مفعّلين حالياً، ولا توجد أي مفاتيح داخل هذا التطبيق. سيُطلب منك إدخال مفاتيحك بنفسك في مكان آمن عندما تصل المراحل التي تحتاجها، وستبقى الميزات الأساسية تعمل بدونها.</p>
+        <p>لا يعتمد المشروع على أي خدمة مدفوعة في المراحل المنجزة.</p>
+      </div>
+      <h3 class="section-title">عن التطبيق</h3>
+      <p class="hint">مصنع الدروس والمحاضرات — نسخة المرحلة A. انظر <a href="https://github.com/ah5ad34751-design/islamic-lesson-studio" target="_blank" rel="noopener">مستودع المشروع</a> لخطة المراحل B إلى H.</p>
+    </section>
+
+  </main>
+
+  <nav class="bottom-nav" aria-label="تنقل سريع">
+    <a href="#/dashboard" data-route="dashboard"><span>🏠</span>الرئيسية</a>
+    <a href="#/library" data-route="library"><span>📚</span>المكتبة</a>
+    <a href="#/new-lesson" data-route="new-lesson"><span>✍️</span>درس جديد</a>
+    <a href="#/archive" data-route="archive"><span>🗂️</span>الأرشيف</a>
+    <a href="#/settings" data-route="settings"><span>⚙️</span>الإعدادات</a>
+  </nav>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="js/db.js"></script>
+  <script src="js/library.js"></script>
+  <script src="js/lessons.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

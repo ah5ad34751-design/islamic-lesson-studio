@@ -1,0 +1,20 @@
+{
+  "name": "مصنع الدروس والمحاضرات",
+  "short_name": "مصنع الدروس",
+  "description": "من المصادر العلمية إلى الدروس والمحاضرات الموثقة",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f3ec",
+  "theme_color": "#0f4c44",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230f4c44'/%3E%3Ctext x='50' y='66' font-size='48' text-anchor='middle'%3E%F0%9F%93%96%3C/text%3E%3C/svg%3E",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
