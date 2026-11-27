@@ -191,7 +191,9 @@
       : 'بيانات داخلية غير مستخرجة بعد';
     const textStatus = b.meta && b.meta.extractionStatus === 'done'
       ? `<span class="badge">نص مستخرج${b.meta.textPages ? ' (' + b.meta.textPages + ')' : ''}</span>`
-      : (b.meta && b.meta.extractionStatus === 'failed' ? '<span class="badge gray">بلا بيانات داخلية</span>' : '');
+      : (b.meta && b.meta.extractionStatus === 'no_text'
+        ? '<span class="badge gray">⚠️ هذا الكتاب مصوَّر بلا نص — لن يظهر في البحث. استخدم نسخة نصية أو OCR</span>'
+        : (b.meta && b.meta.extractionStatus === 'failed' ? '<span class="badge gray">بلا بيانات داخلية</span>' : ''));
     return `
     <article class="card" data-id="${b.id}">
       <div class="card-top">

@@ -56,8 +56,10 @@
       ? 'مقاطع نصية (هذه الصيغة لا تحمل ترقيماً حقيقياً للصفحات، والترقيم منطقي داخلي)'
       : 'صفحات حقيقية من الملف';
     const looksScanned = doc.pages.length > 0 && doc.pages.every(p => p.ocr !== true && (!p.text || p.text.length < 40));
+    const noText = book.meta && book.meta.extractionStatus === 'no_text';
     info.innerHTML = `النص المستخرج: <strong>${doc.pages.length} من ${doc.totalPages}</strong> ${kind} — الحالة: ${doc.status === 'full' ? 'كامل ✅' : 'جزئي'}` +
-      (looksScanned && book.format === 'pdf' ? '<br>يبدو أن هذا الكتاب <strong>مصور بلا نص</strong> — استخدم القراءة الضوئية OCR أدناه.' : '');
+      (looksScanned && book.format === 'pdf' ? '<br>يبدو أن هذا الكتاب <strong>مصور بلا نص</strong> — استخدم القراءة الضوئية OCR أدناه.' : '') +
+      (noText ? '<br>⚠️ هذا الكتاب مصوَّر بلا نص — لن يظهر في البحث. استخدم نسخة نصية أو OCR.' : '');
     el('readerRangeRow').style.display = 'none';
     ocrRow.style.display = book.format === 'pdf' ? 'flex' : 'none';
     panel.hidden = false;

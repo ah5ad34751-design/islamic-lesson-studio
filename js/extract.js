@@ -127,6 +127,8 @@
 
   let pdfjsPromise = null;
   function loadPdfJs() {
+    /* في الاختبارات: التجاوز عبر window.ILSExtract.loadPdfJs يُحترم هنا أيضاً */
+    if (window.ILSExtract && window.ILSExtract.loadPdfJs !== loadPdfJs) return Promise.resolve(window.ILSExtract.loadPdfJs());
     if (pdfjsPromise) return pdfjsPromise;
     pdfjsPromise = import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.6.82/build/pdf.min.mjs').then(m => {
       const lib = m.GlobalWorkerOptions ? m : window.pdfjsLib;
@@ -138,6 +140,7 @@
 
   let jszipPromise = null;
   function loadJsZip() {
+    if (window.ILSExtract && window.ILSExtract.loadJsZip !== loadJsZip) return Promise.resolve(window.ILSExtract.loadJsZip());
     if (jszipPromise) return jszipPromise;
     jszipPromise = new Promise((resolve, reject) => {
       const s = document.createElement('script');
@@ -151,6 +154,7 @@
 
   let mammothPromise = null;
   function loadMammoth() {
+    if (window.ILSExtract && window.ILSExtract.loadMammoth !== loadMammoth) return Promise.resolve(window.ILSExtract.loadMammoth());
     if (mammothPromise) return mammothPromise;
     mammothPromise = new Promise((resolve, reject) => {
       const s = document.createElement('script');
@@ -294,6 +298,29 @@
     return { pages, total };
   }
 
+  /* تصنيف حالة النص بعد الاستخراج (يُستخدم في extractBook و ocrBook):
+     - كل الصفحات فارغة (بعد trim) → no_text: كتاب مصوَّر بلا نص، لن يدخل البحث
+     - أقل من نصف الصفحات فيها نص → done مع partialText=true و textPages = الصفحات غير الفارغة فقط
+     - وإلا → done و textPages = عدد الصفحات غير الفارغة */
+  function classifyTextPages(meta, pages, extra) {
+    const list = Array.isArray(pages) ? pages : [];
+    const nonEmpty = list.filter(p => p && typeof p.text === 'string' && p.text.trim()).length;
+    const out = Object.assign({}, meta, extra || {});
+    delete out.partialText;
+    if (!list.length || nonEmpty === 0) {
+      out.extractionStatus = 'no_text';
+      out.textPages = 0;
+    } else if (nonEmpty * 2 < list.length) {
+      out.extractionStatus = 'done';
+      out.textPages = nonEmpty;
+      out.partialText = true;
+    } else {
+      out.extractionStatus = 'done';
+      out.textPages = nonEmpty;
+    }
+    return out;
+  }
+
   /* ================= واجهة الاستخراج العامة ================= */
 
   /* استخراج (أو إكمال) نص كتاب وحفظه محلياً */
@@ -324,7 +351,7 @@
     await Texts.put(doc);
 
     const b = { ...book };
-    b.meta = Object.assign({}, book.meta, { extractionStatus: 'done', textPages: pages.length });
+    b.meta = classifyTextPages(book.meta, pages);
     await Store.put(STORES.BOOKS, b);
     return doc;
   }
@@ -347,7 +374,7 @@
     };
     await Texts.put(doc);
     const b = { ...book };
-    b.meta = Object.assign({}, book.meta, { extractionStatus: 'done', textPages: pages.length, ocrUsed: true });
+    b.meta = classifyTextPages(book.meta, pages, { ocrUsed: true });
     await Store.put(STORES.BOOKS, b);
     return doc;
   }
@@ -376,6 +403,6 @@
     Texts, stripHtml, splitIntoChunks, parsePageRange, mergePages,
     parseContainerPath, parseOpf, resolveOpfPath,
     loadPdfJs, loadJsZip, loadMammoth,
-    extractBook, ocrBook, getTextStatus, getTextDoc, deleteTexts
+    extractBook, ocrBook, getTextStatus, getTextDoc, deleteTexts, classifyTextPages
   };
 })();

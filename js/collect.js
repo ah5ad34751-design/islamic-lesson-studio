@@ -29,7 +29,11 @@
         <span>${escapeHtml(b.name)} ${b.author ? '— ' + escapeHtml(b.author) : ''} <span class="badge gray">${b.meta.textPages || 0} صفحة نص</span></span>
       </label>`).join('')
       : '<p class="hint">لا كتاب مستخرج النص بعد. افتح كل كتاب في <strong>القارئ</strong> من المكتبة واضغط «استخراج نص الكتاب» أولاً.</p>';
-    const notExtracted = booksCache.filter(b => !(b.meta && b.meta.extractionStatus === 'done'));
+    const noText = booksCache.filter(b => b.meta && b.meta.extractionStatus === 'no_text');
+    const notExtracted = booksCache.filter(b => !(b.meta && (b.meta.extractionStatus === 'done' || b.meta.extractionStatus === 'no_text')));
+    if (noText.length) {
+      box.insertAdjacentHTML('beforeend', `<p class="hint">⛔ ${noText.map(b => escapeHtml(b.name)).join('، ')}: هذا الكتاب مصوَّر بلا نص — لن يظهر في البحث. استخدم نسخة نصية أو OCR</p>`);
+    }
     if (notExtracted.length) {
       box.insertAdjacentHTML('beforeend', `<p class="hint">⚠️ ${notExtracted.length} كتاب لم يُستخرج نصه بعد ولن يدخل البحث: ${notExtracted.map(b => escapeHtml(b.name)).join('، ')}</p>`);
     }
@@ -81,7 +85,7 @@
         from, to
       });
       const ms = Math.round(performance.now() - t0);
-      renderResults(results, query, el('collectMode').value);
+      renderResults(results, query, el('collectMode').value, selectedBooks);
       status.innerHTML = `بحث في <strong>${searched.length}</strong> كتاب (${searched.map(b => escapeHtml(b.name)).join('، ')}) خلال ${ms} م.ث — <strong>${results.length}</strong> نتيجة` +
         (truncated ? ' (العرض مقتطع عند 300 نتيجة — ضيّق البحث)' : '') +
         ' · النصوص معروضة كما هي من كتبك دون أي تعديل.';
@@ -94,10 +98,13 @@
     }
   }
 
-  function renderResults(results, query, mode) {
+  function renderResults(results, query, mode, searchedBooks) {
     const box = el('collectResults');
     if (!results.length) {
-      box.innerHTML = '<p class="empty-msg">لا نتائج في الكتب المحددة. جرّب: كلمة أقصر، أو وضع «مشتقات»، أو توسيع نطاق الكتب والصفحات.</p>';
+      const pool = Array.isArray(searchedBooks) ? searchedBooks : booksCache;
+      const partial = pool.filter(b => b.meta && b.meta.partialText).map(b => b.name);
+      box.innerHTML = '<p class="empty-msg">لا نتائج في الكتب المحددة. جرّب: كلمة أقصر، أو وضع «مشتقات»، أو توسيع نطاق الكتب والصفحات.</p>' +
+        (partial.length ? `<p class="hint">⚠️ بعض الكتب المبحوثة (${escapeHtml(partial.join('، '))}) أقل من نصف صفحاتها يحتوي نصاً قابلاً للبحث — استخرج بقية الصفحات من القارئ أو استخدم OCR للصفحات المصوَّرة.</p>` : '');
       return;
     }
     const q = escapeHtml(query.trim());

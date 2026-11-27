@@ -4,17 +4,18 @@ const fs = require('fs');
 const path = require('path');
 
 /* PDF صالح بسيط بصفحتين ونص إنجليزي (استخراج Unicode يعمل بالآلية نفسها للعربية) */
-function makePdf() {
+function makePdfPages(pageTexts) {
+  const n = pageTexts.length;
   const objects = [];
   objects[1] = '<< /Type /Catalog /Pages 2 0 R >>';
-  objects[2] = '<< /Type /Pages /Kids [3 0 R 5 0 R] /Count 2 >>';
-  objects[3] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 6 0 R >> >> >>';
-  const s1 = 'BT /F1 12 Tf 72 700 Td (Page one content hello) Tj ET';
-  const s2 = 'BT /F1 12 Tf 72 700 Td (Page two content world) Tj ET';
-  objects[4] = { stream: s1 };
-  objects[5] = '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 7 0 R /Resources << /Font << /F1 6 0 R >> >> >>';
-  objects[6] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>';
-  objects[7] = { stream: s2 };
+  objects[2] = `<< /Type /Pages /Kids [${pageTexts.map((_, i) => (3 + i * 2) + ' 0 R').join(' ')}] /Count ${n} >>`;
+  pageTexts.forEach((text, i) => {
+    const pageObj = 3 + i * 2;
+    const contObj = pageObj + 1;
+    objects[pageObj] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents ${contObj} 0 R /Resources << /Font << /F1 ${3 + n * 2} 0 R >> >> >>`;
+    objects[contObj] = { stream: text ? `BT /F1 12 Tf 72 700 Td (${text}) Tj ET` : '' };
+  });
+  objects[3 + n * 2] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>';
 
   let out = '%PDF-1.4\n';
   const offsets = [];
@@ -39,6 +40,32 @@ function makePdf() {
 }
 
 /* DOCX حقيقي بنص عربي */
+function makePdf() {
+  return makePdfPages(['Page one content hello', 'Page two content world']);
+}
+
+/* DOCX بلا أي نص (فقرات فارغة فقط) — لمحاكاة ملف لا يحتوي نصاً */
+async function makeEmptyDocx() {
+  const zip = new JSZip();
+  zip.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+<Default Extension="xml" ContentType="application/xml"/>
+<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+</Types>`);
+  zip.folder('_rels').file('.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`);
+  zip.folder('word').file('document.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>
+<w:p/>
+<w:p/>
+<w:p/>
+</w:body></w:document>`);
+  return zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' });
+}
+
 async function makeDocx() {
   const zip = new JSZip();
   zip.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -92,6 +119,9 @@ async function makeEpub() {
   const dir = path.join(__dirname, 'fixtures');
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'test-book.pdf'), makePdf());
+  fs.writeFileSync(path.join(dir, 'scanned-book.pdf'), makePdfPages(['', '', '']));
+  fs.writeFileSync(path.join(dir, 'partial-book.pdf'), makePdfPages(['Page one content hello', '', '']));
+  fs.writeFileSync(path.join(dir, 'empty-book.docx'), await makeEmptyDocx());
   fs.writeFileSync(path.join(dir, 'test-book.docx'), await makeDocx());
   fs.writeFileSync(path.join(dir, 'test-book.epub'), await makeEpub());
   console.log('✔ أُنشئت ملفات الاختبار في tests/fixtures');
