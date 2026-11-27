@@ -4,6 +4,7 @@
   'use strict';
 
   let booksCache = [];
+  let lastResults = [];
   let busy = false;
 
   function el(id) { return document.getElementById(id); }
@@ -100,6 +101,7 @@
 
   function renderResults(results, query, mode, searchedBooks) {
     const box = el('collectResults');
+    lastResults = results || [];
     if (!results.length) {
       const pool = Array.isArray(searchedBooks) ? searchedBooks : booksCache;
       const partial = pool.filter(b => b.meta && b.meta.partialText).map(b => b.name);
@@ -109,9 +111,14 @@
     }
     const q = escapeHtml(query.trim());
     box.innerHTML = `<p class="hint">💡 وُجد ${results.length} موضعاً — النص الأصلي كما في كتابك، والمصدر من بيانات الملف نفسه دون أي إضافة.</p>` +
+      `<div class="form-actions" id="collectBulkBar" style="margin-bottom:12px">
+        <button type="button" id="collectAddSelected" class="btn btn-secondary">💎 أضف المحدد إلى مختبر الفوائد</button>
+        <button type="button" id="collectAiTitleBtn" class="btn btn-secondary">🤖 اقترح عنوانًا ونوعًا (ذكاء اصطناعي)</button>
+      </div>` +
       results.map((r, i) => `
       <article class="card result-card">
         <div class="card-top">
+          <label class="book-check" style="margin:0"><input type="checkbox" class="result-check" data-i="${i}" aria-label="تحديد هذه النتيجة"></label>
           <div style="flex:1;min-width:0">
             <div class="card-title">${escapeHtml(r.bookName)}</div>
             <div class="card-sub">${r.author ? 'المؤلف: ' + escapeHtml(r.author) + ' · ' : ''}${r.logicalPages ? 'مقطع' : 'صفحة'} ${r.pageNum}${r.chapter ? ' · الفصل ' + r.chapter : ''}${r.ocr ? ' · نص OCR' : ''}</div>
@@ -151,6 +158,51 @@
       }));
   }
 
+  /* النتائج المحددة بخانات التحديد — يستخدمها الزران الجديدان وقسم بناء المحاور */
+  function getSelectedResults() {
+    if (!lastResults.length) return [];
+    return Array.from(document.querySelectorAll('#collectResults .result-check:checked'))
+      .map(c => lastResults[parseInt(c.dataset.i, 10)])
+      .filter(Boolean);
+  }
+
+  /* اقتراح عنوان الفائدة ونوعها بالذكاء الاصطناعي — يملأ الحقلين والاعتماد يدوي */
+  async function suggestTitleType(selected) {
+    if (!window.ILSAi) { toast('وحدة الذكاء الاصطناعي غير محمّلة — حدّث الصفحة.'); return; }
+    const text = selected.map(r => (r.before + r.match + r.after).trim()).join('\n\n---\n\n').slice(0, 6000);
+    const system = 'أنت تقترح عنوانًا قصيرًا لفائدة علمية ونوعها. الأنواع المسموحة فقط: rare, deep, edu, faith, behavioral, scholarly, latif. أعد JSON فقط بالشكل {"title":"...","type":"one_of_the_seven"}. لا تكتب نصًا من عندك ولا مصدرًا ولا نقلًا.';
+    const user = 'نص النتائج المحددة من كتب المستخدم:\n' + text;
+    const ok = await window.ILSAi.confirmSend({
+      title: 'إرسال النص المحدد إلى Mistral لاقتراح عنوان ونوع الفائدة',
+      summary: [
+        'عدد النتائج المحددة: ' + selected.length,
+        'عدد الأحرف الإرسالية: ' + user.length,
+        'الوجهة: خدمة Mistral (api.mistral.ai)'
+      ],
+      preview: user
+    });
+    if (!ok) { toast('أُلغي الإرسال — لم يُرسل شيء إلى Mistral.'); return; }
+    toast('جارٍ الاقتراح...');
+    try {
+      const content = await window.ILSAi.callMistral({ system, user, json: true });
+      const parsed = window.ILSAi.extractJson(content);
+      const TYPES = (window.ILSBenefits && window.ILSBenefits.BENEFIT_TYPES) || {};
+      const type = Object.keys(TYPES).includes(parsed.type) ? parsed.type : 'scholarly';
+      if (window.ILSBenefits && window.ILSBenefits.pushCandidates) window.ILSBenefits.pushCandidates(selected);
+      const titleEl = document.getElementById('labTitle');
+      const typeEl = document.getElementById('labType');
+      if (titleEl) titleEl.value = String(parsed.title || '').trim().slice(0, 120);
+      if (typeEl && Object.keys(TYPES).includes(type)) typeEl.value = type;
+      const status = document.getElementById('labStatus');
+      if (status) {
+        status.textContent = '🤖 اقتراح آلي — راجعه: العنوان والنوع من النموذج، والنص المنقول من كتابك كما هو، والاعتماد بيدك.';
+        status.className = 'hint';
+      }
+    } catch (err) {
+      toast('✖ ' + (window.ILSAi ? window.ILSAi.describeError(err) : (err && err.message || err)));
+    }
+  }
+
   function fallbackCopy(text) {
     const ta = document.createElement('textarea');
     ta.value = text;
@@ -172,9 +224,23 @@
     if (!el('collectForm')) return;
     el('collectForm').addEventListener('submit', runSearch);
     el('collectMode').addEventListener('change', updateModeFields);
+    const box = el('collectResults');
+    if (box) box.addEventListener('click', ev => {
+      const addBtn = ev.target.closest('#collectAddSelected');
+      const aiBtn = ev.target.closest('#collectAiTitleBtn');
+      if (!addBtn && !aiBtn) return;
+      const sel = getSelectedResults();
+      if (!sel.length) { toast('حدد نتيجة واحدة على الأقل (خانة التحديد في أعلى النتيجة) أولًا.'); return; }
+      if (addBtn) {
+        if (window.ILSBenefits && window.ILSBenefits.pushCandidates) window.ILSBenefits.pushCandidates(sel);
+        else toast('مختبر الفوائد غير محمّل بعد — حدّث الصفحة.');
+      } else {
+        suggestTitleType(sel);
+      }
+    });
     updateModeFields();
     return refreshPicker();
   }
 
-  window.ILSCollect = { init, refreshPicker };
+  window.ILSCollect = { init, refreshPicker, getSelectedResults };
 })();

@@ -414,9 +414,13 @@
       <form id="planForm" class="form" onsubmit="return false">
         <label class="field"><span class="field-label">اختر الدرس *</span>
           <select id="axesLesson" class="input"></select></label>
+        <div class="form-actions" style="margin-top:12px">
+          <button type="button" id="axesSuggestBtn" class="btn btn-secondary">✨ اقترح الخطة</button>
+          <button type="button" id="axesAiBtn" class="btn btn-secondary">🤖 اقترح المحاور من مادتي (ذكاء اصطناعي)</button>
+        </div>
         <div id="planEmpty" class="phase-box"><p>اختر درساً من القائمة ثم اضغط <strong>✨ اقترح الخطة</strong>.</p></div>
         <div id="planEditor" hidden>
-          <p>حالة الخطة: <span id="planApprovalBadge" class="badge gray">غير معتمدة</span></p>
+          <p>حالة الخطة: <span id="planApprovalBadge" class="badge gray">غير معتمدة</span> <span id="planAiBadge" class="badge" hidden>🤖 اقتراح آلي — راجعه</span></p>
           <label class="field"><span class="field-label">العنوان الرئيسي للدرس</span>
             <input id="planTitle" class="input" placeholder="عنوان جذاب ودقيق"></label>
           <label class="field"><span class="field-label">المقدمة</span>
@@ -591,7 +595,7 @@
       <h2 class="view-title">الإعدادات</h2>
       <h3 class="section-title">الخصوصية والتخزين</h3>
       <div class="phase-box">
-        <p>🔒 جميع الكتب والدروس تُخزن <strong>محلياً في متصفح هاتفك</strong> (IndexedDB). لا يرفع التطبيق أي ملف إلى أي خدمة خارجية، ولا يستخدم أي ذكاء اصطناعي دون موافقتك الصريحة لكل عملية.</p>
+        <p>🔒 جميع الكتب والدروس تُخزن <strong>محلياً في متصفح هاتفك</strong> (IndexedDB). لا يرفع التطبيق أي ملف إلى أي خدمة خارجية، ولا يُرسل أي نص إلى الذكاء الاصطناعي (Mistral) إلا <strong>بموافقتك الصريحة عند كل عملية</strong>، والمداخل هي النصوص المختارة فقط — ولا تُرفع الكتب مطلقًا.</p>
         <p id="storageInfo">جارٍ حساب المساحة المستخدمة...</p>
       </div>
       <h3 class="section-title">بياناتي</h3>
@@ -599,10 +603,24 @@
         <button class="btn btn-secondary" id="exportDataBtn">⬇️ تصدير فهرس بياناتي (JSON)</button>
         <button class="btn btn-danger" id="wipeDataBtn">🗑️ حذف جميع البيانات المحلية</button>
       </div>
-      <h3 class="section-title">الخدمات السحابية (اختيارية - غير مفعلة)</h3>
+      <h3 class="section-title">الذكاء الاصطناعي (Mistral) — اختياري</h3>
+      <div class="phase-box">
+        <p>🔑 مفتاحك يُحفظ <strong>محليًا في متصفحك فقط</strong> (IndexedDB): لا أي مفتاح داخل كود التطبيق أو المستودع، ولا يُظهر في «تصدير فهرس بياناتي»، ويُحذف مع «حذف كل البيانات المحلية».</p>
+        <p>📤 عند كل عملية ذكاء اصطناعي تُعرض نافذة بالمواد المختارة (عدد المقاطع وعدد الأحرف ومعاينة النص)، و<strong>لا يُرسل أي شيء إلى خدمة Mistral إلا بعد ضغطك «أوافق وأرسل» في تلك العملية</strong>. الخدمة خارجية وقد تكون مدفوعة حسب استخدامك؛ والميزات الأساسية تعمل بدونها تمامًا.</p>
+        <p>🛡 النموذج لا يكتب نقلًا ولا مصدرًا ولا حكمًا على حديث؛ كل نقل في التطبيق يُقرأ من سجلك المحفوظ من كتبك، وكل ناتج آلي مُعلّم بشارة «اقتراح آلي — راجعه» ولا يُعتمد إلا بضغطك.</p>
+        <label class="field"><span class="field-label">مفتاح Mistral API (يُحفظ محليًا في متصفحك)</span>
+          <input type="password" id="mistralKeyInput" class="input" placeholder="مفتاحك من console.mistral.ai" autocomplete="off"></label>
+        <label class="field"><span class="field-label">اسم النموذج (اتركه فارغًا للافتراضي mistral-small-latest)</span>
+          <input type="text" id="mistralModelInput" class="input" placeholder="mistral-small-latest" autocomplete="off"></label>
+        <div class="quick-actions">
+          <button type="button" id="mistralTestBtn" class="btn btn-secondary">🔌 اختبار الاتصال</button>
+        </div>
+        <p id="mistralTestMsg" class="form-msg" role="status"></p>
+      </div>
+      <h3 class="section-title">خدمات سحابية أخرى (غير مفعلة)</h3>
       <div class="phase-box pending">
-        <p><strong>Mistral API</strong> (تحليل النصوص وبناء الدروس) و<strong>Supabase</strong> (مزامنة سحابية خاصة بك) غير مفعّلين حالياً، ولا توجد أي مفاتيح داخل هذا التطبيق. سيُطلب منك إدخال مفاتيحك بنفسك في مكان آمن عندما تصل المراحل التي تحتاجها، وستبقى الميزات الأساسية تعمل بدونها.</p>
-        <p>لا يعتمد المشروع على أي خدمة مدفوعة في المراحل المنجزة.</p>
+        <p><strong>Supabase</strong> (مزامنة سحابية خاصة بك) غير مفعّل حاليًا ولا توجد أي مفاتيح له داخل هذا التطبيق. مفتاح Mistral تم تأمينه في القسم أعلاه.</p>
+        <p>لا يعتمد المشروع على أي خدمة مدفوعة للعمل الأساسي (الكتب، البحث، الخطة، الفوائد، الدرس، التصدير).</p>
       </div>
       <h3 class="section-title">عن التطبيق</h3>
       <p class="hint">مصنع الدروس والمحاضرات — نسخة المرحلة G. انظر <a href="https://github.com/ah5ad34751-design/islamic-lesson-studio" target="_blank" rel="noopener">مستودع المشروع</a> لخطة المراحل B إلى H.</p>
@@ -625,16 +643,17 @@
   <script src="js/search.js?v=9"></script>
   <script src="js/reader.js?v=12"></script>
   <script src="js/library.js?v=10"></script>
-  <script src="js/collect.js?v=10"></script>
+  <script src="js/collect.js?v=13"></script>
   <script src="js/verify.js?v=8"></script>
-  <script src="js/benefits.js?v=9"></script>
+  <script src="js/ai.js?v=13"></script>
+  <script src="js/benefits.js?v=13"></script>
   <script src="js/evidence.js?v=11"></script>
-  <script src="js/planner.js?v=8"></script>
+  <script src="js/planner.js?v=13"></script>
   <script src="js/compose.js?v=8"></script>
   <script src="js/questions.js?v=8"></script>
   <script src="js/versions.js?v=8"></script>
   <script src="js/exporter.js?v=8"></script>
   <script src="js/lessons.js?v=8"></script>
-  <script src="js/app.js?v=12"></script>
+  <script src="js/app.js?v=13"></script>
 </body>
 </html>

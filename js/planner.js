@@ -233,6 +233,110 @@
     }
   }
 
+  /* ---------- اقتراح المحاور بالذكاء الاصطناعي (المرحلة الأولى) ----------
+     النموذج يعمل على المعرّفات والنصوص المرسلة إليه فقط؛ لا يكتب نقلًا ولا مصدرًا ولا حكمًا.
+     كل معرّف في مخرجاته يُتحقق منه ويُحذف إن لم يكن موجودًا فعلًا في المادة المرسلة،
+     والاعتماد يبقى يدويًا بزر «اعتماد الخطة» كما هو. */
+  function aiAxesSystemPrompt() {
+    return 'أنت تنظّم محاور درس علمي فقط: عناوين المحاور ونقاطها الفرعية وأسئلتها، وتوزّع معرّفات المادة المرسلة (itemIds) على المحاور المناسبة. لا تكتب أي نقل من الكتب ولا مصدرًا ولا حكمًا على حديث ولا رقم صفحة. أعد JSON فقط بالشكل: {"axes":[{"title":"عنوان المحور","sub":["نقطة فرعية"],"questions":["سؤال"],"itemIds":["معرّف"]}]}. إن كانت المادة غير كافية أضف حقل "note" وصرّح بذلك.';
+  }
+
+  function aiItemsPayload(items) {
+    return items.map(it => '- [id: ' + it.id + '] (' + (it.kind === 'evidence' ? 'شاهد' : 'فائدة') + ') ' + (it.title || '') + '\n' + (it.text || '')).join('\n');
+  }
+
+  /* نقية: بناء خطة من مخرجات النموذج مع حذف كل معرّف غير موجود في المادة المرسلة فعلًا */
+  function buildPlanFromAI(lesson, aiAxes, validIds) {
+    if (!lesson) throw new Error('لا يوجد درس لبناء خطة له.');
+    const valid = new Set(validIds || []);
+    const topic = (lesson.topic || lesson.title || 'الموضوع').trim();
+    const axes = (Array.isArray(aiAxes) ? aiAxes : []).slice(0, 12).map(ax => ({
+      id: uuid(),
+      title: String(ax && ax.title || '').trim() || 'محور بلا عنوان — عدّله',
+      sub: (Array.isArray(ax && ax.sub) ? ax.sub.map(s => String(s == null ? '' : s).trim()).filter(Boolean) : []),
+      questions: (Array.isArray(ax && ax.questions) ? ax.questions.map(s => String(s == null ? '' : s).trim()).filter(Boolean) : []),
+      evidenceTypes: [],
+      notes: '',
+      itemIds: (Array.isArray(ax && ax.itemIds) ? ax.itemIds.map(String).filter(x => valid.has(x)) : [])
+    }));
+    return {
+      version: 1,
+      approved: false,
+      aiSuggested: true,
+      title: lesson.title || 'درس: ' + topic,
+      intro: 'تمهيد يعرّف بموضوع «' + topic + '» ويبين أهميته وربطه بالفئة المستهدفة ثم ينتقل إلى المحاور مرتّبة. (نص هيكلي من المعدّ يُعدَّل بحريّة — لا نص منقول).',
+      goals: [
+        'أن يتعرف السامع على ' + topic + ' من مصادره المرسلة.',
+        'أن يربط ما يسمعه بالنقول المعتمدة في هذا الدرس.',
+        'أن يستخلص الثمرات العملية ويعرف وجه التطبيق.'
+      ],
+      axes,
+      applications: [
+        'تطبيق عملي مباشر يخرج به السامع من الدرس.',
+        'ربط ما دُرِس بواقعة من حياته.'
+      ],
+      createdAt: Date.now(),
+      updatedAt: Date.now()
+    };
+  }
+
+  async function aiGatherItems() {
+    const benefits = await Store.all(Store.STORES.BENEFITS);
+    const evidences = await Store.all(Store.STORES.EVIDENCES);
+    let items = benefits.map(b => ({ id: b.id, kind: 'benefit', title: b.title || 'فائدة معتمدة', text: String(b.quoteText || '').slice(0, 300) }))
+      .concat(evidences.map(ev => ({ id: ev.id, kind: 'evidence', title: (ev.text || '').slice(0, 60) || 'شاهد', text: String(ev.text || '').slice(0, 300) })));
+    if (!items.length && window.ILSCollect && window.ILSCollect.getSelectedResults) {
+      const sel = window.ILSCollect.getSelectedResults();
+      items = sel.map((r, i) => ({
+        id: 'search:' + r.bookId + ':' + r.pageNum + ':' + i,
+        kind: 'search',
+        title: String(r.bookName || '') + ' — ص/م ' + r.pageNum,
+        text: (r.before + r.match + r.after).trim().slice(0, 300)
+      }));
+    }
+    return items;
+  }
+
+  async function suggestFromAI() {
+    const lesson = cache.find(l => l.id === currentLessonId);
+    if (!lesson) { showPlanMsg('⚠️ اختر درسًا أولًا — أو أنشئ درسًا من صفحة «إنشاء درس جديد».', 'err'); return; }
+    if (!window.ILSAi) { showPlanMsg('⚠️ وحدة الذكاء الاصطناعي غير محمّلة — حدّث الصفحة.', 'err'); return; }
+    const items = await aiGatherItems();
+    if (!items.length) {
+      showPlanMsg('⚠️ لا توجد فوائد أو شواهد معتمدة، ولا نتائج بحث محددة في «جمع المادة العلمية». اعتمد فائدة أو شاهدًا أولًا ثم أعد المحاولة.', 'err');
+      return;
+    }
+    const topic = (lesson.topic || lesson.title || '').trim();
+    const user = 'موضوع الدرس: ' + (topic || 'غير محدد') +
+      '\n\nالمادة المتاحة (المعرّف + العنوان + أول 300 حرف):\n' + aiItemsPayload(items) +
+      '\n\nاقترح محاور الدرس من هذه المادة فقط، ووزّع المعرّفات في itemIds على المحاور المناسبة.';
+    const benefitsCount = items.filter(i => i.kind === 'benefit').length;
+    const evidCount = items.filter(i => i.kind === 'evidence').length;
+    const searchCount = items.filter(i => i.kind === 'search').length;
+    const ok = await window.ILSAi.confirmSend({
+      title: 'إرسال مادتك إلى Mistral لاقتراح المحاور',
+      summary: [
+        'موضوع الدرس: ' + (topic || 'غير محدد'),
+        'عدد المقاطع المرسلة: ' + items.length + ' (' + benefitsCount + ' فائدة معتمدة، ' + evidCount + ' شاهد، ' + searchCount + ' نتيجة بحث)',
+        'عدد الأحرف الإجمالي: ' + user.length,
+        'الوجهة: خدمة Mistral (api.mistral.ai)'
+      ],
+      preview: user
+    });
+    if (!ok) { showPlanMsg('ℹ️ أُلغي الإرسال — لم يُرسل شيء إلى Mistral.', ''); return; }
+    showPlanMsg('⏳ جارٍ اقتراح المحاور من مادتك...', 'ok');
+    try {
+      const content = await window.ILSAi.callMistral({ system: aiAxesSystemPrompt(), user, json: true });
+      const parsed = window.ILSAi.extractJson(content);
+      const sentIds = items.map(i => i.id);
+      currentPlan = buildPlanFromAI(lesson, parsed && parsed.axes, sentIds);
+      renderEditor();
+      showPlanMsg('🤖 <strong>اقتراح آلي — راجعه.</strong> المحاور أدناه من النموذج بناءً على مادتك، وحُذف كل معرّف لم يكن في المادة المرسلة. عدّل ما تشاء ثم اعتمد الخطة يدويًا، ولا تنسَ تحديد أنواع الشواهد لكل محور.', 'ok');
+    } catch (err) {
+      showPlanMsg('✖ ' + window.ILSAi.describeError(err), 'err');
+    }
+  }
+
   function suggest() {
     const lesson = cache.find(l => l.id === currentLessonId);
     if (!lesson) { showPlanMsg('⚠️ اختر درساً أولاً — أو أنشئ درساً من صفحة «إنشاء درس جديد».', 'err'); return; }
@@ -259,7 +363,8 @@
         sub: linesOf(card.querySelector('.ax-sub').value),
         questions: linesOf(card.querySelector('.ax-questions').value),
         evidenceTypes: Array.from(card.querySelectorAll('.ax-ev:checked')).map(c => c.value),
-        notes: card.querySelector('.ax-notes').value.trim()
+        notes: card.querySelector('.ax-notes').value.trim(),
+        itemIds: a.itemIds || []
       };
     });
     p.updatedAt = Date.now();
@@ -321,6 +426,8 @@
     if (!b) return;
     b.textContent = currentPlan && currentPlan.approved ? 'معتمدة ✔' : 'غير معتمدة';
     b.className = 'badge' + (currentPlan && currentPlan.approved ? ' ok' : ' gray');
+    const ai = document.getElementById('planAiBadge');
+    if (ai) ai.hidden = !(currentPlan && currentPlan.aiSuggested);
   }
 
   function axisCard(a, i) {
@@ -399,6 +506,7 @@
   function init() {
     document.getElementById('axesLesson')?.addEventListener('change', onLessonPicked);
     document.getElementById('axesSuggestBtn')?.addEventListener('click', suggest);
+    document.getElementById('axesAiBtn')?.addEventListener('click', suggestFromAI);
     document.getElementById('planAddAxis')?.addEventListener('click', addAxisBtn);
     document.getElementById('planApproveBtn')?.addEventListener('click', approve);
     document.getElementById('planSaveDraftBtn')?.addEventListener('click', () => {
@@ -413,6 +521,7 @@
 
   window.ILSPlanner = {
     init, refreshPicker, proposePlan, addAxis, removeAxis, moveAxis, updateAxis, validatePlan,
+    buildPlanFromAI, aiGatherItems,
     PROPOSAL_TEMPLATES, EVIDENCE_TYPE_LABELS
   };
 })();

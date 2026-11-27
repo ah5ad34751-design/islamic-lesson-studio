@@ -21,7 +21,7 @@ const w = dom.window;
 w.indexedDB = fakeIDB;
 
 const srcs = [...html.matchAll(/<script src="(js\/[^"?]+)[^"]*"><\/script>/g)].map(m => m[1]);
-check('فهرسة السكربتات: 16 سكربتاً محلياً من index.html', srcs.length === 16, srcs);
+check('فهرسة السكربتات: 17 سكربتًا محليًا من index.html', srcs.length === 17, srcs);
 for (const s of srcs) w.eval(fs.readFileSync(path.join(ROOT, s), 'utf8'));
 
 const ST = w.ILS.STORES;

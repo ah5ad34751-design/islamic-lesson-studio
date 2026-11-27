@@ -185,8 +185,31 @@
     };
   }
 
-  /* مرشّح خارجي قادم من نتائج البحث (collect.js) */
+  /* مرشّح خارجي قادم من نتائج البحث (collect.js) — وقائمة انتظار للإضافة الجماعية */
   let pendingExternal = null;
+  let pendingBatch = [];
+
+  function toCandidate(result) {
+    return {
+      bookId: result.bookId, bookName: result.bookName, author: result.author || '',
+      pageNum: result.pageNum, chapter: result.chapter || null, ocr: !!result.ocr,
+      quoteText: (result.before + result.match + result.after).replace(/^\s*…\s*/, '').replace(/\s*…\s*$/, '').trim(),
+      snippet: { before: result.before, match: result.match, after: result.after },
+      fullText: ''
+    };
+  }
+
+  /* إضافة جماعية: النتائج المحددة تُعرض كمرشحين واحدًا تلو الآخر — والاعتماد بيد المستخدم */
+  function pushCandidates(results) {
+    const list = (results || []).filter(Boolean);
+    if (!list.length) return;
+    pendingBatch = list.slice(1).map(toCandidate);
+    pushCandidate(list[0]);
+    if (pendingBatch.length) {
+      const status = el('labStatus');
+      if (status) status.textContent = `أُضيفت ${list.length} نتائج محددة كمرشحين — تُعرض واحدة تلو الأخرى، وأنت صاحب القرار في كل واحدة.`;
+    }
+  }
 
   async function approve() {
     const c = queue[qIdx] || pendingExternal;
@@ -216,7 +239,11 @@
     }
     rec.verification = { quoteFound: true, pageNum: rec.pageNum, totalPages: q.totalPages, checkedAt: Date.now() };
     await window.ILS.Store.put(window.ILS.Store.STORES.BENEFITS, rec);
-    if (pendingExternal) { pendingExternal = null; hideCard(); }
+    if (pendingExternal) {
+      pendingExternal = null;
+      if (pendingBatch.length) { pendingExternal = pendingBatch.shift(); showCard(); }
+      else hideCard();
+    }
     else { rejectedKeys.add(key(c)); qIdx++; showCard(); }
     msg.className = 'form-msg ok';
     msg.textContent = '✅ اعتُمدت الفائدة وحُفظت مع توثيق موضعها.';
@@ -225,7 +252,12 @@
   }
 
   function reject() {
-    if (pendingExternal) { pendingExternal = null; hideCard(); return; }
+    if (pendingExternal) {
+      pendingExternal = null;
+      if (pendingBatch.length) { pendingExternal = pendingBatch.shift(); showCard(); }
+      else hideCard();
+      return;
+    }
     const c = queue[qIdx];
     if (c) rejectedKeys.add(key(c));
     qIdx++;
@@ -323,13 +355,7 @@
 
   /* إضافة مرشّح من نتيجة بحث (من collect.js) */
   function pushCandidate(result) {
-    pendingExternal = {
-      bookId: result.bookId, bookName: result.bookName, author: result.author || '',
-      pageNum: result.pageNum, chapter: result.chapter || null, ocr: !!result.ocr,
-      quoteText: (result.before + result.match + result.after).replace(/^\s*…\s*/, '').replace(/\s*…\s*$/, '').trim(),
-      snippet: { before: result.before, match: result.match, after: result.after },
-      fullText: ''
-    };
+    pendingExternal = toCandidate(result);
     queue = []; qIdx = 0;
     location.hash = '#/benefits';
     const status = el('labStatus');
@@ -352,7 +378,7 @@
   }
 
   window.ILSBenefits = {
-    init, refreshPicker, pushCandidate, renderSaved,
+    init, refreshPicker, pushCandidate, pushCandidates, renderSaved,
     findBenefitCandidates, BENEFIT_TYPES, BENEFIT_MARKERS
   };
 })();

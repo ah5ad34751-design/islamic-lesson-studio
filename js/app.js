@@ -105,6 +105,15 @@
     toast('تم حذف جميع البيانات المحلية');
   });
 
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => { t.hidden = true; }, 3000);
+  }
+
   function downloadBlob(blob, filename) {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -149,6 +158,7 @@
 
   Promise.all([window.ILSLibrary.init(), window.ILSLessons.init(), window.ILSCollect.init(),
     window.ILSBenefits.init(), window.ILSEvidence.init(),
+    window.ILSAi.init(),
     window.ILSPlanner.init(), window.ILSCompose.init(),
     window.ILSQuestions.init(), window.ILSVersions.init(), window.ILSExporter.init(),
     window.ILSReader.init()])
