@@ -76,11 +76,13 @@
   document.getElementById('exportDataBtn')?.addEventListener('click', async () => {
     const books = await window.ILS.Store.all(window.ILS.Store.STORES.BOOKS);
     const lessons = await window.ILS.Store.all(window.ILS.Store.STORES.LESSONS);
+    const benefits = await window.ILS.Store.all(window.ILS.Store.STORES.BENEFITS);
+    const evidences = await window.ILS.Store.all(window.ILS.Store.STORES.EVIDENCES);
     const data = {
       app: 'islamic-lesson-studio', exportedAt: new Date().toISOString(),
       note: 'هذا فهرس البيانات فقط؛ ملفات الكتب الفعلية تبقى في متصفحك.',
       books: books.map(b => ({ id: b.id, name: b.name, author: b.author, category: b.category, format: b.format, size: b.size, addedAt: b.addedAt })),
-      lessons
+      lessons, benefits, evidences
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     downloadBlob(blob, 'بياناتي-مصنع-الدروس.json');
@@ -92,8 +94,12 @@
     await window.ILS.Store.clear(window.ILS.Store.STORES.BOOKS);
     await window.ILS.Store.clear(window.ILS.Store.STORES.LESSONS);
     await window.ILS.Store.clear(window.ILS.Store.STORES.SETTINGS);
+    await window.ILS.Store.clear(window.ILS.Store.STORES.BENEFITS);
+    await window.ILS.Store.clear(window.ILS.Store.STORES.EVIDENCES);
     await window.ILSLibrary.refresh();
     await window.ILSLessons.refresh();
+    if (window.ILSBenefits) await window.ILSBenefits.refreshPicker();
+    if (window.ILSEvidence) await window.ILSEvidence.refreshPicker();
     renderDashboard();
     toast('تم حذف جميع البيانات المحلية');
   });
@@ -126,6 +132,8 @@
 
   window.addEventListener('hashchange', () => {
     if (currentRoute() === 'collect') window.ILSCollect.refreshPicker();
+    if (currentRoute() === 'benefits' && window.ILSBenefits) window.ILSBenefits.refreshPicker();
+    if (currentRoute() === 'evidence' && window.ILSEvidence) window.ILSEvidence.refreshPicker();
     render();
   });
   document.addEventListener('ils:lessons-changed', () => {
@@ -134,7 +142,8 @@
     });
   });
 
-  Promise.all([window.ILSLibrary.init(), window.ILSLessons.init(), window.ILSCollect.init()])
+  Promise.all([window.ILSLibrary.init(), window.ILSLessons.init(), window.ILSCollect.init(),
+    window.ILSBenefits.init(), window.ILSEvidence.init()])
     .then(() => renderDashboard())
     .then(render)
     .catch(err => {

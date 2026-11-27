@@ -4,8 +4,8 @@
   'use strict';
 
   const DB_NAME = 'ils-db';
-  const DB_VERSION = 2;
-  const STORES = { BOOKS: 'books', LESSONS: 'lessons', SETTINGS: 'settings', TEXTS: 'texts' };
+  const DB_VERSION = 3;
+  const STORES = { BOOKS: 'books', LESSONS: 'lessons', SETTINGS: 'settings', TEXTS: 'texts', BENEFITS: 'benefits', EVIDENCES: 'evidences' };
 
   let dbPromise = null;
 
@@ -28,6 +28,15 @@
         }
         if (!db.objectStoreNames.contains(STORES.TEXTS)) {
           db.createObjectStore(STORES.TEXTS, { keyPath: 'bookId' });
+        }
+        if (!db.objectStoreNames.contains(STORES.BENEFITS)) {
+          const s = db.createObjectStore(STORES.BENEFITS, { keyPath: 'id' });
+          s.createIndex('createdAt', 'createdAt');
+        }
+        if (!db.objectStoreNames.contains(STORES.EVIDENCES)) {
+          const s = db.createObjectStore(STORES.EVIDENCES, { keyPath: 'id' });
+          s.createIndex('createdAt', 'createdAt');
+          s.createIndex('type', 'type');
         }
       };
       req.onsuccess = () => resolve(req.result);

@@ -101,9 +101,11 @@
     let e = Math.min(origText.length, oe + context);
     while (s > 0 && !/[\s]/.test(origText[s - 1])) s--;
     while (e < origText.length && !/[\s]/.test(origText[e])) e++;
-    const before = (s > 0 ? '… ' : '') + origText.slice(s, os).replace(/\s+/g, ' ').trim() + ' ';
+    /* النص الأصلي كما هو حرفياً: قبل + المقطع + بعد يساوي تماماً شريحة من الأصل
+       (بلا مسافات مضافة تُفسد النقل — علامة الحذف وعلامتها المسافية فقط). */
+    const before = (s > 0 ? '… ' : '') + origText.slice(s, os);
     const mid = origText.slice(os, oe);
-    const after = ' ' + origText.slice(oe, e).replace(/\s+/g, ' ').trim() + (e < origText.length ? ' …' : '');
+    const after = origText.slice(oe, e) + (e < origText.length ? ' …' : '');
     return { before, match: mid, after };
   }
 

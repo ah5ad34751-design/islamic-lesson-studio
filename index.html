@@ -24,7 +24,7 @@
         <p class="brand-slogan">من المصادر العلمية إلى الدروس والمحاضرات الموثقة</p>
       </div>
     </div>
-    <span class="phase-badge">المرحلة C</span>
+    <span class="phase-badge">المرحلة D</span>
   </header>
 
   <div id="overlay" class="overlay" hidden></div>
@@ -69,7 +69,8 @@
         <p><strong>مكتمل (المرحلة A):</strong> الواجهة، لوحة التحكم، مكتبة الكتب مع الرفع من الهاتف، التخزين المحلي الخاص.</p>
         <p><strong>مكتمل (المرحلة B):</strong> استخراج النصوص من PDF وDOCX وEPUB، القارئ الداخلي، وOCR عربي للكتب المصورة.</p>
         <p><strong>مكتمل (المرحلة C):</strong> محرك بحث عربي في نصوص كتبك (كلمة، عبارة حرفية، مشتقات، مصطلحات قريبة، موضوع) مع النص الأصلي والقفز للقارئ.</p>
-        <p><strong>التالي (المرحلة D):</strong> مختبر الفوائد ومكتبة الشواهد ونظام التحقيق والتوثيق.</p>
+        <p><strong>مكتمل (المرحلة D):</strong> مختبر الفوائد (7 أنواع، عرض فردي، اعتماد/تعديل/رفض/بحث داعم) ومكتبة الشواهد بستة أقسام ونظام تحقيق بـ10 قواعد ملزمة يمنع النقل بلا موضع حقيقي.</p>
+        <p><strong>التالي (المرحلة E):</strong> اقتراح الخطة واعتمادها، بناء المحاور، وكتابة الدرس الكامل.</p>
       </div>
     </section>
 
@@ -261,8 +262,149 @@
       </form>
       <div id="collectResults" class="cards-list" style="margin-top:14px"></div>
     </section>
-    <section id="view-benefits" class="view" hidden><h2 class="view-title">مختبر الفوائد والنقول</h2><div class="phase-box pending"><p>مختبر الفوائد يُبنى في <strong>المرحلة D</strong>: استخراج الفوائد من نصوصك المعتمدة مع فصل صريح بين النص المنقول والتحليل.</p></div></section>
-    <section id="view-evidence" class="view" hidden><h2 class="view-title">مكتبة الشواهد والقصص</h2><div class="phase-box pending"><p>تُبنى في <strong>المرحلة D</strong>. مبدأها الثابت: ميّز بين العثور على الرواية والحكم على صحتها، ولا تخترع التخريج ولا أرقام الصفحات.</p></div></section>
+    <section id="view-benefits" class="view" hidden>
+      <h2 class="view-title">مختبر الفوائد والنقول</h2>
+      <div class="phase-box">
+        <p>يُمسح المختبر نصوص <strong>كتبك أنت</strong> محلياً بحثاً عن مواضع دالّة على الفوائد، وتُعرض فائدة واحدة في كل مرة — <strong>أنت صاحب القرار</strong>: اعتمد، عدّل، ارفض، أو اطلب مزيداً من البحث.</p>
+        <p>قاعدة ثابتة: <strong>النص المنقول كما هو من الكتاب ولا يُعدَّل</strong>، والتحليل والاستنباط هو كلام المعدّ ويُميَّز عنه دوماً.</p>
+      </div>
+
+      <form id="labScanForm" class="form" style="margin-top:14px">
+        <label class="field">
+          <span class="field-label">مسح مواضع الفوائد في</span>
+          <select id="labScanBook" class="input select-auto"></select>
+        </label>
+        <div class="form-row-2">
+          <label class="field"><span class="field-label">من صفحة (اختياري)</span><input id="labFrom" class="input" type="number" min="1" inputmode="numeric"></label>
+          <label class="field"><span class="field-label">إلى صفحة (اختياري)</span><input id="labTo" class="input" type="number" min="1" inputmode="numeric"></label>
+        </div>
+        <div class="form-actions">
+          <button id="labScanBtn" class="btn btn-primary" type="submit">🔍 مسح المواضع المرشّحة</button>
+        </div>
+        <p id="labStatus" class="hint" style="margin-top:10px"></p>
+      </form>
+
+      <article id="labCard" class="card" hidden style="margin-top:14px">
+        <div class="card-top">
+          <div style="flex:1;min-width:0"><div class="card-title">💎 مرشّح فائدة</div></div>
+          <span id="labCardPos" class="badge"></span>
+        </div>
+        <h3 class="section-title" style="margin-top:12px">النص المنقول — كما هو من كتابك (لا يُعدَّل)</h3>
+        <blockquote id="labQuote" class="result-text"></blockquote>
+        <p id="labSource" class="hint"></p>
+        <details style="margin-bottom:12px"><summary class="hint">📖 قراءة السياق الكامل للصفحة (القاعدة 4)</summary><p id="labFullText" style="white-space:pre-wrap;font-size:.9rem;line-height:1.9"></p></details>
+
+        <h3 class="section-title">كلام المعدّ (تحليلك أنت — يُميَّز عن النقل)</h3>
+        <div class="form-row-2">
+          <label class="field"><span class="field-label">نوع الفائدة</span>
+            <select id="labType" class="input select-auto">
+              <option value="rare">فائدة نادرة</option>
+              <option value="deep">فائدة عميقة</option>
+              <option value="edu">فائدة تربوية</option>
+              <option value="faith">فائدة إيمانية</option>
+              <option value="behavioral">فائدة سلوكية</option>
+              <option value="scholarly" selected>فائدة علمية</option>
+              <option value="latif">لطيفة واستنباط</option>
+            </select>
+          </label>
+          <label class="field"><span class="field-label">عنوان الفائدة *</span><input id="labTitle" class="input" placeholder="عنوان واضح يدل على الفائدة"></label>
+        </div>
+        <label class="field"><span class="field-label">شرح المؤلف إن وجد (منقول أيضاً — انسخه من الكتاب كما هو)</span><textarea id="labAuthorComment" class="input" rows="2" placeholder="إن كان المؤلف شرح أو صرّح، انسخ كلامه بالحرفية؛ وإن لم يشرح اتركه فارغاً"></textarea></label>
+        <label class="field"><span class="field-label">التحليل والاستنباط (كلام المعدّ)</span><textarea id="labAnalysis" class="input" rows="3" placeholder="ما استنبطته أنت من النص — ويُعرض دوماً كـ«استنباط المعدّ» لا كـ«قول المؤلف»"></textarea></label>
+        <label class="field"><span class="field-label">وجه أهمية الفائدة</span><textarea id="labImportance" class="input" rows="2"></textarea></label>
+        <label class="field"><span class="field-label">التطبيقات العملية</span><textarea id="labApplications" class="input" rows="2"></textarea></label>
+        <label class="field"><span class="field-label">الملاحظات البحثية</span><textarea id="labNotes" class="input" rows="2" placeholder="مثال: لم أجد موضعاً داعماً في كتبي بعد"></textarea></label>
+
+        <div class="form-actions">
+          <button id="labApproveBtn" class="btn btn-primary" type="button">✅ اعتماد</button>
+          <button id="labEditBtn" class="btn btn-secondary" type="button">✏️ تعديل</button>
+          <button id="labRejectBtn" class="btn btn-ghost" type="button">❌ رفض</button>
+        </div>
+        <p id="labMsg" class="form-msg"></p>
+
+        <h3 class="section-title">طلب مزيد من البحث</h3>
+        <div class="form-row-2">
+          <label class="field"><span class="field-label">ابحث عن نصوص داعمة في الكتاب نفسه</span><input id="labMoreQuery" class="input" placeholder="كلمة أو عبارة..."></label>
+        </div>
+        <div class="form-actions"><button id="labMoreBtn" class="btn btn-secondary btn-sm" type="button">🔎 بحث عن نصوص داعمة</button></div>
+        <div id="labMoreResults" class="cards-list" style="margin-top:10px"></div>
+      </article>
+
+      <h3 class="section-title">الفوائد المعتمدة <span id="labSavedCount" class="badge gray" style="vertical-align:middle"></span></h3>
+      <div class="toolbar">
+        <select id="labTypeFilter" class="input select-auto">
+          <option value="">كل الأنواع</option>
+          <option value="rare">فائدة نادرة</option>
+          <option value="deep">فائدة عميقة</option>
+          <option value="edu">فائدة تربوية</option>
+          <option value="faith">فائدة إيمانية</option>
+          <option value="behavioral">فائدة سلوكية</option>
+          <option value="scholarly">فائدة علمية</option>
+          <option value="latif">لطيفة واستنباط</option>
+        </select>
+      </div>
+      <div id="labSavedList" class="cards-list"></div>
+    </section>
+    <section id="view-evidence" class="view" hidden>
+      <h2 class="view-title">مكتبة الشواهد والقصص</h2>
+      <div class="phase-box pending">
+        <p>⚠️ <strong>قاعدة أساسية:</strong> وجود حديث في كتاب لا يعني صحته. ميّز بين «عُثر على الرواية» و«الحكم على صحتها»، ولا يُخترع التطبيق تخريجاً ولا جزءاً ولا صفحة ولا طبعة، ولا يصدر أي حكم على الرواية.</p>
+      </div>
+
+      <h3 class="section-title">قواعد التحقيق العشر الملزمة</h3>
+      <ol id="evidenceRules" class="hint" style="padding-inline-start:20px;line-height:2"></ol>
+
+      <form id="evidenceForm" class="form" style="margin-top:14px">
+        <div class="form-row-2">
+          <label class="field"><span class="field-label">قسم الشاهد *</span>
+            <select id="evidenceType" class="input select-auto">
+              <option value="quran">أولاً: الآيات القرآنية</option>
+              <option value="hadith" selected>ثانياً: الأحاديث النبوية</option>
+              <option value="athar">ثالثاً: آثار الصحابة والتابعين</option>
+              <option value="scholars">رابعاً: أقوال العلماء</option>
+              <option value="stories">خامساً: القصص والمواقف التاريخية</option>
+              <option value="edu">سادساً: الشواهد التربوية</option>
+            </select>
+          </label>
+        </div>
+        <label class="field"><span class="field-label">نص الشاهد كما ورد *</span><textarea id="evidenceText" class="input" rows="3" placeholder="انسخ النص بالحرفية كما ورد في المصدر — ولا تجمّله ولا تتعبّعه"></textarea></label>
+        <label class="field"><span class="field-label">سياق النص (ما قبله وبعده — القاعدة 4)</span><textarea id="evidenceContext" class="input" rows="2" placeholder="في أي سياق ورد النص؟ ماذا قبله وماذا بعده؟"></textarea></label>
+
+        <fieldset style="border:1px solid var(--border);border-radius:10px;padding:12px;margin:0 0 14px">
+          <legend class="field-label">مصدر النص</legend>
+          <label class="book-check"><input type="radio" name="evidenceSource" id="evidenceSourceBook" checked> <span>ورد في كتاب من مكتبتي (مع الصفحة)</span></label>
+          <label class="book-check"><input type="radio" name="evidenceSource" id="evidenceSourceManual"> <span>مُدخل يدوياً (مصدره خارج مكتبتي)</span></label>
+          <div id="evidenceBookRow" class="form-row-2" style="margin-top:10px">
+            <label class="field"><span class="field-label">الكتاب *</span><select id="evidenceBook" class="input select-auto"></select></label>
+            <label class="field"><span class="field-label">الصفحة/المقطع في نص الكتاب *</span><input id="evidencePage" class="input" type="number" min="1" inputmode="numeric"></label>
+          </div>
+          <div id="evidenceLocationRow" style="display:none;margin-top:10px">
+            <label class="field"><span class="field-label">الموضع كما تعرفه (دون اختلاق تخريج أو جزء أو طبعة)</span><input id="evidenceLocation" class="input" placeholder="مثال: سمعته من محاضرة / مصدر مطبوع أمامك وستذكر موضعه لاحقاً"></label>
+          </div>
+          <label class="book-check" id="evidenceNotFoundRow" style="display:none"><input type="checkbox" id="evidenceNotFound"> <span>أصرّح: لم أعثر على مصدر موثّق بعد (القاعدة 7)</span></label>
+        </fieldset>
+
+        <label class="field"><span class="field-label">حكم على الرواية (اختياري — فقط منقول عن محقّق ولا يُستنتج أبداً)</span><textarea id="evidenceRuling" class="input" rows="2" placeholder="إذا نقلت حكماً عن محقّق أو علامة، انسخ كلامه بالحرفية مع ذكر مصدره في الحقل التالي"></textarea></label>
+        <label class="field"><span class="field-label">مصدر الحكم (إلزامي إن كتبت حكماً)</span><input id="evidenceRulingSource" class="input" placeholder="اسم كتاب التحقيق أو العلامة الذي قال الحكم"></label>
+        <p id="evidenceStatusLine" class="hint"></p>
+        <div class="form-actions"><button class="btn btn-primary" type="submit">💾 حفظ الشاهد</button></div>
+        <p id="evidenceMsg" class="form-msg"></p>
+      </form>
+
+      <h3 class="section-title">الشواهد المحفوظة <span id="evidenceCount" class="badge gray" style="vertical-align:middle"></span></h3>
+      <div class="toolbar">
+        <select id="evidenceTypeFilter" class="input select-auto">
+          <option value="">كل الأقسام</option>
+          <option value="quran">الآيات</option>
+          <option value="hadith">الأحاديث</option>
+          <option value="athar">الآثار</option>
+          <option value="scholars">أقوال العلماء</option>
+          <option value="stories">القصص</option>
+          <option value="edu">الشواهد التربوية</option>
+        </select>
+      </div>
+      <div id="evidenceList" class="cards-list"></div>
+    </section>
     <section id="view-axes" class="view" hidden><h2 class="view-title">بناء المحاور</h2><div class="phase-box pending"><p>اقتراح الخطة واعتمادها يُبنى في <strong>المرحلة E</strong>. ولن يبدأ جمع المادة قبل اعتمادك للخطة.</p></div></section>
     <section id="view-write" class="view" hidden><h2 class="view-title">كتابة الدرس</h2><div class="phase-box pending"><p>أداة بناء الدرس النهائي تُبنى في <strong>المرحلة E</strong> بعد اعتماد الخطة والمادة.</p></div></section>
     <section id="view-qa" class="view" hidden><h2 class="view-title">الأسئلة والأنشطة</h2><div class="phase-box pending"><p>مولد الأسئلة المرتبط بمحتوى درسك الفعلي يُبنى في <strong>المرحلة F</strong>.</p></div></section>
@@ -355,13 +497,16 @@
 
   <div id="toast" class="toast" role="status" hidden></div>
 
-  <script src="js/db.js?v=3"></script>
-  <script src="js/extract.js?v=3"></script>
-  <script src="js/search.js?v=3"></script>
-  <script src="js/reader.js?v=3"></script>
-  <script src="js/library.js?v=3"></script>
-  <script src="js/collect.js?v=3"></script>
-  <script src="js/lessons.js?v=3"></script>
-  <script src="js/app.js?v=3"></script>
+  <script src="js/db.js?v=5"></script>
+  <script src="js/extract.js?v=5"></script>
+  <script src="js/search.js?v=5"></script>
+  <script src="js/reader.js?v=5"></script>
+  <script src="js/library.js?v=5"></script>
+  <script src="js/collect.js?v=5"></script>
+  <script src="js/verify.js?v=5"></script>
+  <script src="js/benefits.js?v=5"></script>
+  <script src="js/evidence.js?v=5"></script>
+  <script src="js/lessons.js?v=5"></script>
+  <script src="js/app.js?v=5"></script>
 </body>
 </html>

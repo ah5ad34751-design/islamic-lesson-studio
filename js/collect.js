@@ -115,6 +115,8 @@
         <div class="card-actions">
           <a class="btn btn-primary btn-sm" href="#/read?book=${encodeURIComponent(r.bookId)}&page=${r.pageNum}">📖 فتح في القارئ عند هذا الموضع</a>
           <button class="btn btn-secondary btn-sm act-copy" data-i="${i}">📋 نسخ النص مع المصدر</button>
+          <button class="btn btn-secondary btn-sm act-to-lab" data-i="${i}">💎 إلى مختبر الفوائد</button>
+          <button class="btn btn-secondary btn-sm act-to-ev" data-i="${i}">🏛️ إلى الشواهد</button>
         </div>
       </article>`).join('');
 
@@ -125,6 +127,20 @@
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(text).then(() => toast('نُسخ النص مع المصدر')).catch(() => fallbackCopy(text));
         } else fallbackCopy(text);
+      }));
+
+    box.querySelectorAll('.act-to-lab').forEach(btn =>
+      btn.addEventListener('click', () => {
+        const r = results[parseInt(btn.dataset.i, 10)];
+        if (window.ILSBenefits && window.ILSBenefits.pushCandidate) window.ILSBenefits.pushCandidate(r);
+        else toast('مختبر الفوائد غير محمل بعد — حدّث الصفحة.');
+      }));
+
+    box.querySelectorAll('.act-to-ev').forEach(btn =>
+      btn.addEventListener('click', () => {
+        const r = results[parseInt(btn.dataset.i, 10)];
+        if (window.ILSEvidence && window.ILSEvidence.pushFromResult) window.ILSEvidence.pushFromResult(r);
+        else toast('مكتبة الشواهد غير محملة بعد — حدّث الصفحة.');
       }));
   }
 
