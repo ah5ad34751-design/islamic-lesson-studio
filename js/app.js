@@ -137,6 +137,7 @@
     if (currentRoute() === 'axes' && window.ILSPlanner) window.ILSPlanner.refreshPicker();
     if (currentRoute() === 'write' && window.ILSCompose) window.ILSCompose.refreshPicker();
     if (currentRoute() === 'qa' && window.ILSQuestions) window.ILSQuestions.refreshPicker();
+    if (currentRoute() === 'export' && window.ILSExporter) window.ILSExporter.refreshPicker();
     render();
   });
   document.addEventListener('ils:lessons-changed', () => {
@@ -148,7 +149,7 @@
   Promise.all([window.ILSLibrary.init(), window.ILSLessons.init(), window.ILSCollect.init(),
     window.ILSBenefits.init(), window.ILSEvidence.init(),
     window.ILSPlanner.init(), window.ILSCompose.init(),
-    window.ILSQuestions.init(), window.ILSVersions.init()])
+    window.ILSQuestions.init(), window.ILSVersions.init(), window.ILSExporter.init()])
     .then(() => renderDashboard())
     .then(render)
     .catch(err => {

@@ -154,6 +154,7 @@
         <a class="btn btn-primary btn-sm" href="#/axes?lesson=${l.id}">🧭 الخطة والمحاور</a>
         ${l.plan && l.plan.approved ? `<a class="btn btn-secondary btn-sm" href="#/write?lesson=${l.id}">📝 كتابة الدرس</a>` : ''}
         ${l.content && l.content.doc ? `<a class="btn btn-secondary btn-sm" href="#/qa?lesson=${l.id}">❓ الأسئلة والنسخ</a>` : ''}
+        ${l.content && l.content.doc ? `<a class="btn btn-secondary btn-sm" href="#/export?lesson=${l.id}">📤 إخراج</a>` : ''}
         <button class="btn btn-danger btn-sm act-del-lesson" data-id="${l.id}">🗑️ حذف</button>
         <button class="btn btn-secondary btn-sm act-dup-lesson" data-id="${l.id}">📄 استنساخ</button>
       </div>

@@ -304,3 +304,19 @@ textarea.input { resize: vertical; min-height: 80px; }
 .qa-options { margin: 8px 0 0; padding-inline-start: 22px; font-size: .9rem; line-height: 1.8; }
 .qa-options .qa-correct { font-weight: 700; color: var(--primary); }
 .qa-answer { font-size: .85rem; color: var(--ink-soft); margin-top: 6px; }
+
+/* أنماط المرحلة G: الإخراج والتقييم */
+.export-preview { margin-top: 12px; padding: 12px; background: #fafaf7; border: 1px solid #e5e2d8; border-radius: 8px; max-height: 320px; overflow-y: auto; }
+.export-preview h3 { margin: 4px 0 8px; font-size: 1.05rem; }
+.export-preview h4 { margin: 12px 0 6px; font-size: .98rem; color: var(--primary); }
+.export-preview blockquote { border-inline-start: 3px solid #b9b39f; margin: 8px 0; padding-inline-start: 10px; font-size: .9rem; }
+.export-preview blockquote .src { display: block; font-size: .78rem; color: #777; margin-top: 4px; }
+.export-preview p.tr { color: #556; font-size: .88rem; }
+.eval-report { margin-top: 10px; }
+.eval-score { font-size: 1.15rem; font-weight: 700; margin-bottom: 8px; }
+.eval-cap { background: #fdf3e0; border: 1px solid #eccd9c; border-radius: 8px; padding: 8px 10px; font-size: .88rem; }
+.eval-item { padding: 6px 8px; border-bottom: 1px dashed #e8e4d8; font-size: .9rem; line-height: 1.7; }
+.eval-item:last-child { border-bottom: none; }
+.eval-ok { color: #2e6b34; }
+.eval-warn { color: #9a6b16; }
+.eval-bad { color: #a33a2e; background: #fdf1ef; }

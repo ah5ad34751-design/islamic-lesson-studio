@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
   <header class="app-header">
@@ -72,7 +72,8 @@
         <p><strong>مكتمل (المرحلة D):</strong> مختبر الفوائد (7 أنواع، عرض فردي، اعتماد/تعديل/رفض/بحث داعم) ومكتبة الشواهد بستة أقسام ونظام تحقيق بـ10 قواعد ملزمة يمنع النقل بلا موضع حقيقي.</p>
         <p><strong>مكتمل (المرحلة E):</strong> اقتراح الخطة واعتمادها، إدارة المحاور (إضافة/حذف/ترتيب بأزرار مناسبة للهاتف)، وبناء الدرس الكامل من الخطة المعتمدة والفوائد والشواهد المعتمدة فقط، مع تمييز كلام المعدّ عن النقول الموثقة بمصادرها.</p>
         <p><strong>مكتمل (المرحلة F):</strong> مولد أسئلة بسبعة أنواع (فهم، تدبر، نقاش، تطبيقي، اختيار من متعدد، صح/خطأ، مراجعة) مشتق من محتوى درسك الفعلي فقط، ونسخ الجمهور الخمس (المدرس، الطلاب، المحاضرة العامة، المختصرة، المراجعة) محفوظة في سجل الدرس.</p>
-        <p><strong>التالي (المرحلة G):</strong> التصدير إلى Word وPDF وTXT بالقوالب الخمسة وتقرير التقييم العلمي.</p>
+        <p><strong>مكتمل (المرحلة G):</strong> إخراج الملفات: Word DOCX حقيقي (ملف OpenXML مضغوط بـJSZip مع اتجاه RTL)، PDF عبر نافذة الطباعة (حفظ كـ PDF)، ونص TXT كامل بلا قصّ، بالقوالب الخمسة، مع وضع مستقل لتفريغ المحاضرات يحفظ كل كلمة، وتقرير تقييم علمي بتسعة فحوص لا يمنح علامة مرتفعة إذا كانت المراجع غير مكتملة.</p>
+        <p><strong>التالي (المرحلة H):</strong> الأمان والاختبارات النهائية والنشر.</p>
       </div>
     </section>
 
@@ -496,7 +497,41 @@
         </div>
       </div>
     </section>
-    <section id="view-export" class="view" hidden><h2 class="view-title">إخراج الملفات</h2><div class="phase-box pending"><p>التصدير إلى Word وPDF وTXT مع القوالب الخمسة يُبنى في <strong>المرحلة G</strong>.</p></div></section>
+    <section id="view-export" class="view" hidden>
+      <h2 class="view-title">إخراج الملفات</h2>
+      <div class="card">
+        <label class="form-label" for="expLesson">الدرس المبني</label>
+        <select id="expLesson" class="input"></select>
+        <label class="form-label" for="expTemplate">القالب</label>
+        <select id="expTemplate" class="input">
+          <option value="scholarly">قالب درس علمي موثق</option>
+          <option value="lecture">قالب محاضرة</option>
+          <option value="students">قالب درس للطلاب</option>
+          <option value="research">قالب بحث موثق</option>
+          <option value="transcript">قالب تفريغ محاضرة</option>
+        </select>
+        <div id="transcriptBox" hidden>
+          <label class="form-label" for="transcriptTitle">عنوان المحاضرة (اختياري)</label>
+          <input type="text" id="transcriptTitle" class="input" placeholder="مثال: محاضرة المحاسبة">
+          <label class="form-label" for="transcriptInput">الصق نص التفريغ كاملاً — سيُحفظ كل كلمة بلا حذف ولا تلخيص</label>
+          <textarea id="transcriptInput" class="input" rows="8" placeholder="الصق تفريغ المحاضرة هنا…"></textarea>
+          <button type="button" id="transcriptBuildBtn" class="btn btn-secondary">👁️ معاينة التنسيق</button>
+          <div id="transcriptPreview" class="export-preview"></div>
+        </div>
+        <div class="form-actions">
+          <button type="button" id="expWordBtn" class="btn btn-primary btn-lg">📄 Word (DOCX)</button>
+          <button type="button" id="expPdfBtn" class="btn btn-primary btn-lg">🖨️ PDF (طباعة)</button>
+          <button type="button" id="expTxtBtn" class="btn btn-secondary btn-lg">📝 TXT</button>
+        </div>
+        <p id="expMsg" class="form-msg" role="status"></p>
+        <div id="expPreview" class="export-preview" hidden></div>
+      </div>
+      <div class="card">
+        <h3 class="section-title">التقييم العلمي قبل التسليم</h3>
+        <button type="button" id="expEvalBtn" class="btn btn-secondary">🧪 تقييم الدرس المحدد</button>
+        <div id="expEval" class="eval-report"></div>
+      </div>
+    </section>
 
     <!-- ============ أرشيف الدروس ============ -->
     <section id="view-archive" class="view" hidden>
@@ -570,7 +605,7 @@
         <p>لا يعتمد المشروع على أي خدمة مدفوعة في المراحل المنجزة.</p>
       </div>
       <h3 class="section-title">عن التطبيق</h3>
-      <p class="hint">مصنع الدروس والمحاضرات — نسخة المرحلة F. انظر <a href="https://github.com/ah5ad34751-design/islamic-lesson-studio" target="_blank" rel="noopener">مستودع المشروع</a> لخطة المراحل B إلى H.</p>
+      <p class="hint">مصنع الدروس والمحاضرات — نسخة المرحلة G. انظر <a href="https://github.com/ah5ad34751-design/islamic-lesson-studio" target="_blank" rel="noopener">مستودع المشروع</a> لخطة المراحل B إلى H.</p>
     </section>
 
   </main>
@@ -585,20 +620,21 @@
 
   <div id="toast" class="toast" role="status" hidden></div>
 
-  <script src="js/db.js?v=7"></script>
-  <script src="js/extract.js?v=7"></script>
-  <script src="js/search.js?v=7"></script>
-  <script src="js/reader.js?v=7"></script>
-  <script src="js/library.js?v=7"></script>
-  <script src="js/collect.js?v=7"></script>
-  <script src="js/verify.js?v=7"></script>
-  <script src="js/benefits.js?v=7"></script>
-  <script src="js/evidence.js?v=7"></script>
-  <script src="js/planner.js?v=7"></script>
-  <script src="js/compose.js?v=7"></script>
-  <script src="js/questions.js?v=7"></script>
-  <script src="js/versions.js?v=7"></script>
-  <script src="js/lessons.js?v=7"></script>
-  <script src="js/app.js?v=7"></script>
+  <script src="js/db.js?v=8"></script>
+  <script src="js/extract.js?v=8"></script>
+  <script src="js/search.js?v=8"></script>
+  <script src="js/reader.js?v=8"></script>
+  <script src="js/library.js?v=8"></script>
+  <script src="js/collect.js?v=8"></script>
+  <script src="js/verify.js?v=8"></script>
+  <script src="js/benefits.js?v=8"></script>
+  <script src="js/evidence.js?v=8"></script>
+  <script src="js/planner.js?v=8"></script>
+  <script src="js/compose.js?v=8"></script>
+  <script src="js/questions.js?v=8"></script>
+  <script src="js/versions.js?v=8"></script>
+  <script src="js/exporter.js?v=8"></script>
+  <script src="js/lessons.js?v=8"></script>
+  <script src="js/app.js?v=8"></script>
 </body>
 </html>
