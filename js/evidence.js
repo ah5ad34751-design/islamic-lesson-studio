@@ -32,7 +32,8 @@
   function updateSourceMode() {
     const fromBook = el('evidenceSourceBook').checked;
     el('evidenceBookRow').style.display = fromBook ? 'flex' : 'none';
-    el('evidencePageRow').style.display = fromBook ? 'flex' : 'none';
+    const pageRow = el('evidencePageRow');
+    if (pageRow) pageRow.style.display = fromBook ? 'flex' : 'none';
     el('evidenceNotFoundRow').style.display = fromBook ? 'none' : 'flex';
     updateStatusPreview();
   }

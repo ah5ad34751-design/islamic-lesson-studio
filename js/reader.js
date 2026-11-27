@@ -69,7 +69,8 @@
     const nav = el('readerPageNav');
     if (!doc || !doc.pages.length) { nav.hidden = true; return; }
     nav.hidden = false;
-    el('readerPageLabel').textContent = doc.logicalPages ? 'مقطع' : 'صفحة';
+    const label = el('readerPageLabel');
+    if (label) label.textContent = doc.logicalPages ? 'مقطع' : 'صفحة';
     el('readerPageInput').value = page;
     el('readerPageTotal').textContent = doc.totalPages;
     el('readerPrev').disabled = page <= 1;

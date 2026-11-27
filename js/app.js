@@ -22,6 +22,7 @@
       document.querySelectorAll('[data-route]').forEach(a => a.classList.remove('active'));
       document.title = 'قارئ الكتاب — مصنع الدروس والمحاضرات';
       closeNav();
+      document.getElementById('view-read').hidden = false;
       const opened = await window.ILSReader.openFromHash();
       if (opened) return;
       location.hash = '#/library';
