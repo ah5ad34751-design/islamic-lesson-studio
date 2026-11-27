@@ -15,16 +15,20 @@
     let norm = '';
     const map = [];
     for (let i = 0; i < src.length; i++) {
-      const ch = src[i];
-      if (DIACRITICS.test(ch)) continue;
-      let out = ch;
-      if (ALEF_MAP[ch]) out = 'ا';
-      else if (ch === 'ى') out = 'ي';
-      else if (ch === 'ة') out = 'ه';
-      else if (ch === 'ؤ') out = 'و';
-      else if (ch === 'ئ') out = 'ي';
-      else out = ch.toLowerCase();
-      for (let k = 0; k < out.length; k++) { norm += out[k]; map.push(i); }
+      /* NFKC يحوّل أشكال العرض (ﺍﻟﻌﻠﻢ) إلى حروفها الأساسية — للمطابقة فقط، النص الأصلي لا يُغيَّر */
+      const nfkc = src[i].normalize('NFKC');
+      for (let n = 0; n < nfkc.length; n++) {
+        const ch = nfkc[n];
+        if (DIACRITICS.test(ch)) continue;
+        let out = ch;
+        if (ALEF_MAP[ch]) out = 'ا';
+        else if (ch === 'ى') out = 'ي';
+        else if (ch === 'ة') out = 'ه';
+        else if (ch === 'ؤ') out = 'و';
+        else if (ch === 'ئ') out = 'ي';
+        else out = ch.toLowerCase();
+        for (let k = 0; k < out.length; k++) { norm += out[k]; map.push(i); }
+      }
     }
     return { norm, map };
   }

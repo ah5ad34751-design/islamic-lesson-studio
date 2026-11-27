@@ -107,11 +107,11 @@
         <div class="card-top">
           <div style="flex:1;min-width:0">
             <div class="card-title">${escapeHtml(r.bookName)}</div>
-            <div class="card-sub">${r.author ? 'المؤلف: ' + escapeHtml(r.author) + ' · ' : ''}${r.logicalPages ? 'مقطع' : 'صفحة'} ${r.num}${r.chapter ? ' · الفصل ' + r.chapter : ''}${r.ocr ? ' · نص OCR' : ''}</div>
+            <div class="card-sub">${r.author ? 'المؤلف: ' + escapeHtml(r.author) + ' · ' : ''}${r.logicalPages ? 'مقطع' : 'صفحة'} ${r.pageNum}${r.chapter ? ' · الفصل ' + r.chapter : ''}${r.ocr ? ' · نص OCR' : ''}</div>
           </div>
           ${mode === 'topic' && r.topicHits ? `<span class="badge">${r.topicHits}/${r.topicTotal} كلمة</span>` : ''}
         </div>
-        <blockquote class="result-text">…${r.before}<mark>${r.match}</mark>${r.after}…</blockquote>
+        <blockquote class="result-text">…${escapeHtml(r.before)}<mark>${escapeHtml(r.match)}</mark>${escapeHtml(r.after)}…</blockquote>
         <div class="card-actions">
           <a class="btn btn-primary btn-sm" href="#/read?book=${encodeURIComponent(r.bookId)}&page=${r.pageNum}">📖 فتح في القارئ عند هذا الموضع</a>
           <button class="btn btn-secondary btn-sm act-copy" data-i="${i}">📋 نسخ النص مع المصدر</button>
