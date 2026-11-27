@@ -6,7 +6,7 @@
   let cache = [];
 
   async function refresh() {
-    cache = await Store.all(Store.LESSONS);
+    cache = await Store.all(Store.STORES.LESSONS);
     cache.sort((a, b) => b.createdAt - a.createdAt);
     return cache;
   }
@@ -73,7 +73,7 @@
       updatedAt: Date.now()
     };
     try {
-      await Store.put(Store.LESSONS, lesson);
+      await Store.put(Store.STORES.LESSONS, lesson);
       msg.textContent = `✔ تم حفظ مشروع الدرس «${title}» في أرشيفك. ستبني عليه الخطط والمواد في المراحل القادمة.`;
       msg.classList.add('ok');
       form.reset();
@@ -106,7 +106,7 @@
       btn.addEventListener('click', async () => {
         const l = cache.find(x => x.id === btn.dataset.id);
         if (!l || !confirm(`حذف مشروع «${l.title}» نهائياً؟`)) return;
-        await Store.delete(Store.LESSONS, l.id);
+        await Store.delete(Store.STORES.LESSONS, l.id);
         await refresh();
         renderArchive(document.getElementById('lessonSearch').value);
         document.dispatchEvent(new CustomEvent('ils:lessons-changed'));
@@ -124,7 +124,7 @@
         copy.createdAt = Date.now();
         copy.updatedAt = Date.now();
         copy.history = [{ at: Date.now(), note: 'استنساخ من: ' + l.title }];
-        await Store.put(Store.LESSONS, copy);
+        await Store.put(Store.STORES.LESSONS, copy);
         await refresh();
         renderArchive(document.getElementById('lessonSearch').value);
         document.dispatchEvent(new CustomEvent('ils:lessons-changed'));
@@ -151,6 +151,8 @@
       </div>
       ${l.topic ? `<p class="hint" style="margin-top:8px">${escapeHtml(l.topic).slice(0, 180)}${l.topic.length > 180 ? '…' : ''}</p>` : ''}
       <div class="card-actions">
+        <a class="btn btn-primary btn-sm" href="#/axes?lesson=${l.id}">🧭 الخطة والمحاور</a>
+        ${l.plan && l.plan.approved ? `<a class="btn btn-secondary btn-sm" href="#/write?lesson=${l.id}">📝 كتابة الدرس</a>` : ''}
         <button class="btn btn-danger btn-sm act-del-lesson" data-id="${l.id}">🗑️ حذف</button>
         <button class="btn btn-secondary btn-sm act-dup-lesson" data-id="${l.id}">📄 استنساخ</button>
       </div>

@@ -134,6 +134,8 @@
     if (currentRoute() === 'collect') window.ILSCollect.refreshPicker();
     if (currentRoute() === 'benefits' && window.ILSBenefits) window.ILSBenefits.refreshPicker();
     if (currentRoute() === 'evidence' && window.ILSEvidence) window.ILSEvidence.refreshPicker();
+    if (currentRoute() === 'axes' && window.ILSPlanner) window.ILSPlanner.refreshPicker();
+    if (currentRoute() === 'write' && window.ILSCompose) window.ILSCompose.refreshPicker();
     render();
   });
   document.addEventListener('ils:lessons-changed', () => {
@@ -143,7 +145,8 @@
   });
 
   Promise.all([window.ILSLibrary.init(), window.ILSLessons.init(), window.ILSCollect.init(),
-    window.ILSBenefits.init(), window.ILSEvidence.init()])
+    window.ILSBenefits.init(), window.ILSEvidence.init(),
+    window.ILSPlanner.init(), window.ILSCompose.init()])
     .then(() => renderDashboard())
     .then(render)
     .catch(err => {

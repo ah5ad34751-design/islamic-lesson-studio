@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=3">
+  <link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
   <header class="app-header">
@@ -24,7 +24,7 @@
         <p class="brand-slogan">من المصادر العلمية إلى الدروس والمحاضرات الموثقة</p>
       </div>
     </div>
-    <span class="phase-badge">المرحلة D</span>
+    <span class="phase-badge">المرحلة E</span>
   </header>
 
   <div id="overlay" class="overlay" hidden></div>
@@ -70,7 +70,8 @@
         <p><strong>مكتمل (المرحلة B):</strong> استخراج النصوص من PDF وDOCX وEPUB، القارئ الداخلي، وOCR عربي للكتب المصورة.</p>
         <p><strong>مكتمل (المرحلة C):</strong> محرك بحث عربي في نصوص كتبك (كلمة، عبارة حرفية، مشتقات، مصطلحات قريبة، موضوع) مع النص الأصلي والقفز للقارئ.</p>
         <p><strong>مكتمل (المرحلة D):</strong> مختبر الفوائد (7 أنواع، عرض فردي، اعتماد/تعديل/رفض/بحث داعم) ومكتبة الشواهد بستة أقسام ونظام تحقيق بـ10 قواعد ملزمة يمنع النقل بلا موضع حقيقي.</p>
-        <p><strong>التالي (المرحلة E):</strong> اقتراح الخطة واعتمادها، بناء المحاور، وكتابة الدرس الكامل.</p>
+        <p><strong>مكتمل (المرحلة E):</strong> اقتراح الخطة واعتمادها، إدارة المحاور (إضافة/حذف/ترتيب بأزرار مناسبة للهاتف)، وبناء الدرس الكامل من الخطة المعتمدة والفوائد والشواهد المعتمدة فقط، مع تمييز كلام المعدّ عن النقول الموثقة بمصادرها.</p>
+        <p><strong>التالي (المرحلة F):</strong> مولد الأسئلة (7 أنواع) ونسخ الجمهور الخمس.</p>
       </div>
     </section>
 
@@ -405,8 +406,58 @@
       </div>
       <div id="evidenceList" class="cards-list"></div>
     </section>
-    <section id="view-axes" class="view" hidden><h2 class="view-title">بناء المحاور</h2><div class="phase-box pending"><p>اقتراح الخطة واعتمادها يُبنى في <strong>المرحلة E</strong>. ولن يبدأ جمع المادة قبل اعتمادك للخطة.</p></div></section>
-    <section id="view-write" class="view" hidden><h2 class="view-title">كتابة الدرس</h2><div class="phase-box pending"><p>أداة بناء الدرس النهائي تُبنى في <strong>المرحلة E</strong> بعد اعتماد الخطة والمادة.</p></div></section>
+    <section id="view-axes" class="view" hidden>
+      <h2 class="view-title">بناء المحاور</h2>
+      <p class="hint">يقترح النظام خطة هيكلية (عنوان، مقدمة، أهداف، محاور، أسئلة، أنواع الأدلة، تطبيقات). هذه اقتراحات للتأطير فقط، ولن يبدأ جمع المادة النهائية قبل اعتمادك للخطة. عدّل المحاور وأضف واحذف وأعد الترتيب ثم اعتمدها.</p>
+      <form id="planForm" class="form" onsubmit="return false">
+        <label class="field"><span class="field-label">اختر الدرس *</span>
+          <select id="axesLesson" class="input"></select></label>
+        <div id="planEmpty" class="phase-box"><p>اختر درساً من القائمة ثم اضغط <strong>✨ اقترح الخطة</strong>.</p></div>
+        <div id="planEditor" hidden>
+          <p>حالة الخطة: <span id="planApprovalBadge" class="badge gray">غير معتمدة</span></p>
+          <label class="field"><span class="field-label">العنوان الرئيسي للدرس</span>
+            <input id="planTitle" class="input" placeholder="عنوان جذاب ودقيق"></label>
+          <label class="field"><span class="field-label">المقدمة</span>
+            <textarea id="planIntro" class="input" rows="4"></textarea></label>
+          <label class="field"><span class="field-label">أهداف الدرس (سطر لكل هدف)</span>
+            <textarea id="planGoals" class="input" rows="4"></textarea></label>
+          <h3 class="section-title">المحاور الرئيسية (أضف / احذف / أعد الترتيب)</h3>
+          <div id="planAxes" class="cards-list"></div>
+          <div class="form-actions">
+            <button type="button" id="planAddAxis" class="btn btn-secondary">➕ إضافة محور</button>
+          </div>
+          <label class="field" style="margin-top:12px"><span class="field-label">التطبيقات العملية (سطر لكل تطبيق)</span>
+            <textarea id="planApplications" class="input" rows="3"></textarea></label>
+          <div class="form-actions">
+            <button type="button" id="planApproveBtn" class="btn btn-primary btn-lg">✔ اعتماد الخطة</button>
+            <button type="button" id="planSaveDraftBtn" class="btn btn-ghost">💾 حفظ مسودة دون اعتماد</button>
+          </div>
+        </div>
+        <p id="planMsg" class="form-msg" role="status"></p>
+      </form>
+    </section>
+    <section id="view-write" class="view" hidden>
+      <h2 class="view-title">كتابة الدرس</h2>
+      <p class="hint">يُبنى الدرس من الخطة المعتمدة + الفوائد المعتمدة + الشواهد المحفوظة فقط. تمييز صارم: كل نقل يعرض بنصه الأصلي ومصدره وحالة توثيقه، وكل كلام للمعدّ معلَّم بذلك صراحةً.</p>
+      <div id="composeEmpty" class="phase-box pending"><p>لا يوجد درس بخطة معتمدة. ابدأ من <a href="#/axes">بناء المحاور</a>: اقترح الخطة وعدّلها واعتمدها، ثم عد إلى هنا.</p></div>
+      <div id="composeBody" hidden>
+        <label class="field"><span class="field-label">اختر الدرس (بخطة معتمدة) *</span>
+          <select id="writeLesson" class="input"></select></label>
+        <div id="composePrevState" hidden></div>
+        <label class="field"><span class="field-label">المقدمة (كلام المعدّ)</span>
+          <textarea id="writeIntro" class="input" rows="4" placeholder="مقدمة منسوبة لك — تُعرض معلَّمة بكلام المعدّ"></textarea></label>
+        <h3 class="section-title">المحاور: أرفق الشواهد والفوائد واكتب تحليلك</h3>
+        <div id="composeAxes" class="cards-list"></div>
+        <label class="field" style="margin-top:12px"><span class="field-label">الخاتمة (كلام المعدّ)</span>
+          <textarea id="writeKhatima" class="input" rows="3" placeholder="خاتمة من كلامك — تُعرض معلَّمة بكلام المعدّ"></textarea></label>
+        <div class="form-actions">
+          <button type="button" id="composeBuildBtn" class="btn btn-primary btn-lg">🏗️ بناء الدرس الكامل</button>
+          <button type="button" id="composeReloadBtn" class="btn btn-ghost">🔄 تحديث المادة المعتمدة</button>
+        </div>
+        <p id="composeMsg" class="form-msg" role="status"></p>
+        <div id="writePreview" class="lesson-doc" hidden></div>
+      </div>
+    </section>
     <section id="view-qa" class="view" hidden><h2 class="view-title">الأسئلة والأنشطة</h2><div class="phase-box pending"><p>مولد الأسئلة المرتبط بمحتوى درسك الفعلي يُبنى في <strong>المرحلة F</strong>.</p></div></section>
     <section id="view-export" class="view" hidden><h2 class="view-title">إخراج الملفات</h2><div class="phase-box pending"><p>التصدير إلى Word وPDF وTXT مع القوالب الخمسة يُبنى في <strong>المرحلة G</strong>.</p></div></section>
 
@@ -482,7 +533,7 @@
         <p>لا يعتمد المشروع على أي خدمة مدفوعة في المراحل المنجزة.</p>
       </div>
       <h3 class="section-title">عن التطبيق</h3>
-      <p class="hint">مصنع الدروس والمحاضرات — نسخة المرحلة A. انظر <a href="https://github.com/ah5ad34751-design/islamic-lesson-studio" target="_blank" rel="noopener">مستودع المشروع</a> لخطة المراحل B إلى H.</p>
+      <p class="hint">مصنع الدروس والمحاضرات — نسخة المرحلة E. انظر <a href="https://github.com/ah5ad34751-design/islamic-lesson-studio" target="_blank" rel="noopener">مستودع المشروع</a> لخطة المراحل B إلى H.</p>
     </section>
 
   </main>
@@ -497,16 +548,18 @@
 
   <div id="toast" class="toast" role="status" hidden></div>
 
-  <script src="js/db.js?v=5"></script>
-  <script src="js/extract.js?v=5"></script>
-  <script src="js/search.js?v=5"></script>
-  <script src="js/reader.js?v=5"></script>
-  <script src="js/library.js?v=5"></script>
-  <script src="js/collect.js?v=5"></script>
-  <script src="js/verify.js?v=5"></script>
-  <script src="js/benefits.js?v=5"></script>
-  <script src="js/evidence.js?v=5"></script>
-  <script src="js/lessons.js?v=5"></script>
-  <script src="js/app.js?v=5"></script>
+  <script src="js/db.js?v=6"></script>
+  <script src="js/extract.js?v=6"></script>
+  <script src="js/search.js?v=6"></script>
+  <script src="js/reader.js?v=6"></script>
+  <script src="js/library.js?v=6"></script>
+  <script src="js/collect.js?v=6"></script>
+  <script src="js/verify.js?v=6"></script>
+  <script src="js/benefits.js?v=6"></script>
+  <script src="js/evidence.js?v=6"></script>
+  <script src="js/planner.js?v=6"></script>
+  <script src="js/compose.js?v=6"></script>
+  <script src="js/lessons.js?v=6"></script>
+  <script src="js/app.js?v=6"></script>
 </body>
 </html>
