@@ -124,14 +124,17 @@
   /* ---------- التهيئة ---------- */
   window.ILSApp = { renderDashboard, renderStorageInfo };
 
-  window.addEventListener('hashchange', render);
+  window.addEventListener('hashchange', () => {
+    if (currentRoute() === 'collect') window.ILSCollect.refreshPicker();
+    render();
+  });
   document.addEventListener('ils:lessons-changed', () => {
     window.ILSLessons.refresh().then(() => {
       if (currentRoute() === 'archive') window.ILSLessons.renderArchive(document.getElementById('lessonSearch')?.value || '');
     });
   });
 
-  Promise.all([window.ILSLibrary.init(), window.ILSLessons.init()])
+  Promise.all([window.ILSLibrary.init(), window.ILSLessons.init(), window.ILSCollect.init()])
     .then(() => renderDashboard())
     .then(render)
     .catch(err => {

@@ -247,6 +247,19 @@ textarea.input { resize: vertical; min-height: 80px; }
   min-height: 300px;
 }
 
+/* ---------- نتائج البحث ---------- */
+.result-text {
+  margin: 10px 0 0;
+  padding: 12px 14px;
+  background: #fbf9f2;
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 8px;
+  font-family: "Amiri", "Noto Naskh Arabic", serif;
+  font-size: 1.08rem; line-height: 2.1;
+  white-space: pre-wrap; word-break: break-word;
+}
+.result-text mark { background: #ffe9b3; padding: 0 3px; border-radius: 4px; }
+
 /* ---------- شاشات أكبر ---------- */
 @media (min-width: 900px) {
   body { padding-bottom: 24px; }

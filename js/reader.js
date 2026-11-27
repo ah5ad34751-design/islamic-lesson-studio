@@ -16,12 +16,18 @@
     const m = location.hash.match(/^#\/read\?book=([^&]+)/);
     if (!m) return false;
     const id = decodeURIComponent(m[1]);
+    const pm = location.hash.match(/[?&]page=(\d+)/);
+    const wanted = pm ? parseInt(pm[1], 10) : null;
     const books = await window.ILS.Store.all(window.ILS.STORES.BOOKS);
     book = books.find(b => b.id === id) || null;
     if (!book) return false;
     doc = await getTextDoc(book.id);
-    const saved = await window.ILS.Store.getSetting('reader:pos:' + book.id);
-    page = saved && doc && saved <= doc.totalPages ? saved : 1;
+    if (wanted && doc && doc.pages.some(p => p.num === wanted)) {
+      page = wanted;
+    } else {
+      const saved = await window.ILS.Store.getSetting('reader:pos:' + book.id);
+      page = saved && doc && saved <= doc.totalPages ? saved : 1;
+    }
     render();
     return true;
   }

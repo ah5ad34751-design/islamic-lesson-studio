@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=2">
+  <link rel="stylesheet" href="css/style.css?v=3">
 </head>
 <body>
   <header class="app-header">
@@ -24,7 +24,7 @@
         <p class="brand-slogan">من المصادر العلمية إلى الدروس والمحاضرات الموثقة</p>
       </div>
     </div>
-    <span class="phase-badge">المرحلة B</span>
+    <span class="phase-badge">المرحلة C</span>
   </header>
 
   <div id="overlay" class="overlay" hidden></div>
@@ -68,7 +68,8 @@
       <div class="phase-box">
         <p><strong>مكتمل (المرحلة A):</strong> الواجهة، لوحة التحكم، مكتبة الكتب مع الرفع من الهاتف، التخزين المحلي الخاص.</p>
         <p><strong>مكتمل (المرحلة B):</strong> استخراج النصوص من PDF وDOCX وEPUB، القارئ الداخلي، وOCR عربي للكتب المصورة.</p>
-        <p><strong>التالي (المرحلة C):</strong> البحث في نصوص كتبك وجمع المادة العلمية.</p>
+        <p><strong>مكتمل (المرحلة C):</strong> محرك بحث عربي في نصوص كتبك (كلمة، عبارة حرفية، مشتقات، مصطلحات قريبة، موضوع) مع النص الأصلي والقفز للقارئ.</p>
+        <p><strong>التالي (المرحلة D):</strong> مختبر الفوائد ومكتبة الشواهد ونظام التحقيق والتوثيق.</p>
       </div>
     </section>
 
@@ -211,7 +212,55 @@
 
     <!-- ============ أقسام المراحل اللاحقة (قيد البناء بصدق) ============ -->
     <section id="view-lecture" class="view" hidden><h2 class="view-title">إنشاء محاضرة</h2><div class="phase-box pending"><p>هذا القسم يُبنى في <strong>المرحلة E</strong> (بناء الدروس والمحاضرات). حالياً يمكنك إنشاء مشروع «محاضرة عامة / قصصية / خطبة» من صفحة <a href="#/new-lesson">إنشاء درس جديد</a>، وسيُعامل كمحاضرة في مراحل البناء.</p></div></section>
-    <section id="view-collect" class="view" hidden><h2 class="view-title">جمع المادة العلمية</h2><div class="phase-box pending"><p>محرك البحث داخل كتبك يُبنى في <strong>المرحلة C</strong> بناء على النصوص المستخرجة في المرحلة B. لا نستبدل نصوصك الأصلية بأي ملخصات.</p></div></section>
+    <section id="view-collect" class="view" hidden>
+      <h2 class="view-title">جمع المادة العلمية</h2>
+      <p class="hint">بحث في نصوص كتبك المستخرجة محلياً. تظهر النتائج <strong>كما هي من كتبك</strong> مع مصدرها، ولا يولد النظام أي نص بديل.</p>
+      <form id="collectForm" class="form">
+        <div class="form-row form-row-2">
+          <label class="field">
+            <span class="field-label">نوع البحث</span>
+            <select id="collectMode" class="input">
+              <option value="word">كلمة (مع تجاهل التشكيل والهمزات)</option>
+              <option value="phrase">عبارة حرفية</option>
+              <option value="derivatives">مشتقات الكلمة</option>
+              <option value="proximity">مصطلحات قريبة</option>
+              <option value="topic">بحث موضوعي (كلمات مفتاحية)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span class="field-label">ما تبحث عنه *</span>
+            <input type="text" id="collectQuery" class="input" placeholder="اكتب ما تبحث عنه...">
+          </label>
+        </div>
+        <div id="collectWindowRow" class="range-row" style="display:none;margin-bottom:14px">
+          <label class="field-label">نافذة القرب (عدد الكلمات بين المصطلحات):</label>
+          <input type="number" id="collectWindow" class="input" value="12" min="2" max="60" inputmode="numeric" style="max-width:110px">
+        </div>
+        <div id="collectStrictRow" class="book-check" style="display:none;margin-bottom:14px">
+          <input type="checkbox" id="collectStrict">
+          <span>يجب توفر كل الكلمات المفتاحية في الصفحة الواحدة</span>
+        </div>
+        <div class="form-row form-row-2">
+          <label class="field">
+            <span class="field-label">من صفحة (اختياري)</span>
+            <input type="number" id="collectFrom" class="input" min="1" inputmode="numeric" placeholder="البداية">
+          </label>
+          <label class="field">
+            <span class="field-label">إلى صفحة (اختياري)</span>
+            <input type="number" id="collectTo" class="input" min="1" inputmode="numeric" placeholder="النهاية">
+          </label>
+        </div>
+        <fieldset class="field">
+          <legend class="field-label">الكتب التي يبحث فيها</legend>
+          <div id="collectBooks" class="books-picker"></div>
+        </fieldset>
+        <div class="form-actions">
+          <button type="submit" id="collectSearchBtn" class="btn btn-primary btn-lg">🔎 ابحث في الكتب</button>
+        </div>
+        <p id="collectStatus" class="form-msg" role="status"></p>
+      </form>
+      <div id="collectResults" class="cards-list" style="margin-top:14px"></div>
+    </section>
     <section id="view-benefits" class="view" hidden><h2 class="view-title">مختبر الفوائد والنقول</h2><div class="phase-box pending"><p>مختبر الفوائد يُبنى في <strong>المرحلة D</strong>: استخراج الفوائد من نصوصك المعتمدة مع فصل صريح بين النص المنقول والتحليل.</p></div></section>
     <section id="view-evidence" class="view" hidden><h2 class="view-title">مكتبة الشواهد والقصص</h2><div class="phase-box pending"><p>تُبنى في <strong>المرحلة D</strong>. مبدأها الثابت: ميّز بين العثور على الرواية والحكم على صحتها، ولا تخترع التخريج ولا أرقام الصفحات.</p></div></section>
     <section id="view-axes" class="view" hidden><h2 class="view-title">بناء المحاور</h2><div class="phase-box pending"><p>اقتراح الخطة واعتمادها يُبنى في <strong>المرحلة E</strong>. ولن يبدأ جمع المادة قبل اعتمادك للخطة.</p></div></section>
@@ -306,11 +355,13 @@
 
   <div id="toast" class="toast" role="status" hidden></div>
 
-  <script src="js/db.js?v=2"></script>
-  <script src="js/extract.js?v=2"></script>
-  <script src="js/reader.js?v=2"></script>
-  <script src="js/library.js?v=2"></script>
-  <script src="js/lessons.js?v=2"></script>
-  <script src="js/app.js?v=2"></script>
+  <script src="js/db.js?v=3"></script>
+  <script src="js/extract.js?v=3"></script>
+  <script src="js/search.js?v=3"></script>
+  <script src="js/reader.js?v=3"></script>
+  <script src="js/library.js?v=3"></script>
+  <script src="js/collect.js?v=3"></script>
+  <script src="js/lessons.js?v=3"></script>
+  <script src="js/app.js?v=3"></script>
 </body>
 </html>
