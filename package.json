@@ -4,11 +4,14 @@
   "description": "مصنع الدروس والمحاضرات — من المصادر العلمية إلى الدروس والمحاضرات الموثقة",
   "private": true,
   "scripts": {
-    "test": "node tests/run.js",
+    "test": "node tests/run.js && node tests/fixtures-gen.js && node tests/extract.test.mjs",
     "serve": "python3 -m http.server 8080"
   },
   "license": "MIT",
   "devDependencies": {
-    "fake-indexeddb": "^6.2.8"
+    "fake-indexeddb": "^6.2.8",
+    "jszip": "^3.10.1",
+    "mammoth": "^1.8.0",
+    "pdfjs-dist": "^4.6.82"
   }
 }

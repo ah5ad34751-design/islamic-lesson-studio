@@ -12,11 +12,21 @@
   };
 
   function currentRoute() {
-    const hash = location.hash.replace(/^#\//, '');
+    const hash = location.hash.replace(/^#\//, '').split('?')[0];
     return ROUTES.includes(hash) ? hash : 'dashboard';
   }
 
-  function render() {
+  async function render() {
+    if (window.ILSReader && window.ILSReader.isReaderRoute()) {
+      document.querySelectorAll('.view').forEach(v => { v.hidden = true; });
+      document.querySelectorAll('[data-route]').forEach(a => a.classList.remove('active'));
+      document.title = 'قارئ الكتاب — مصنع الدروس والمحاضرات';
+      closeNav();
+      const opened = await window.ILSReader.openFromHash();
+      if (opened) return;
+      location.hash = '#/library';
+      return;
+    }
     const route = currentRoute();
     document.querySelectorAll('.view').forEach(v => { v.hidden = true; });
     const view = document.getElementById('view-' + route);

@@ -93,7 +93,7 @@
 
   /* PDF عبر PDF.js — تحميل مكتفي بعدد الصفحات دون قراءة النص */
   async function extractPdfMeta(blob) {
-    const pdfjs = await loadPdfJs();
+    const pdfjs = await window.ILSExtract.loadPdfJs();
     const data = await blob.arrayBuffer();
     const doc = await pdfjs.getDocument({ data, isEvalSupported: false }).promise;
     const pages = doc.numPages;
@@ -116,19 +116,10 @@
   }
 
   let pdfjsPromise = null;
-  function loadPdfJs() {
-    if (pdfjsPromise) return pdfjsPromise;
-    pdfjsPromise = import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.6.82/build/pdf.min.mjs').then(m => {
-      const lib = m.GlobalWorkerOptions ? m : window.pdfjsLib;
-      lib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.6.82/build/pdf.worker.min.mjs';
-      return lib;
-    });
-    return pdfjsPromise;
-  }
 
   /* EPUB عبر JSZip: عدد فصول الـ spine وعناوين الفهرس */
   async function extractEpubMeta(blob) {
-    const JSZip = await loadJsZip();
+    const JSZip = await window.ILSExtract.loadJsZip();
     const zip = await JSZip.loadAsync(blob);
     let chapters = null;
     try {
@@ -146,7 +137,7 @@
 
   /* DOCX عبر JSZip: قراءة document.xml وحصر الفقرات والعناوين */
   async function extractDocxMeta(blob) {
-    const JSZip = await loadJsZip();
+    const JSZip = await window.ILSExtract.loadJsZip();
     const zip = await JSZip.loadAsync(blob);
     const docXml = await zip.file('word/document.xml').async('string');
     const doc = new DOMParser().parseFromString(docXml, 'application/xml');
@@ -161,17 +152,6 @@
   }
 
   let jszipPromise = null;
-  function loadJsZip() {
-    if (jszipPromise) return jszipPromise;
-    jszipPromise = new Promise((resolve, reject) => {
-      const s = document.createElement('script');
-      s.src = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
-      s.onload = () => resolve(window.JSZip);
-      s.onerror = () => { jszipPromise = null; reject(new Error('تعذر تحميل مكتبة فك الضغط من الإنترنت')); };
-      document.head.appendChild(s);
-    });
-    return jszipPromise;
-  }
 
   /* ================= العرض والإدارة ================= */
 
@@ -208,6 +188,9 @@
     const metaText = b.meta && (b.meta.pages || b.meta.chapters)
       ? `${b.meta.pages ? b.meta.pages + ' صفحة' : ''}${b.meta.pages && b.meta.chapters ? '، ' : ''}${b.meta.chapters ? b.meta.chapters + ' فصل/باب' : ''}`
       : 'بيانات داخلية غير مستخرجة بعد';
+    const textStatus = b.meta && b.meta.extractionStatus === 'done'
+      ? `<span class="badge">نص مستخرج${b.meta.textPages ? ' (' + b.meta.textPages + ')' : ''}</span>`
+      : (b.meta && b.meta.extractionStatus === 'failed' ? '<span class="badge gray">بلا بيانات داخلية</span>' : '');
     return `
     <article class="card" data-id="${b.id}">
       <div class="card-top">
@@ -224,8 +207,10 @@
         <span>📄 ${metaText}</span>
         <span>📅 ${formatDate(b.addedAt)}</span>
         <span>🔒 محفوظ محلياً</span>
+        ${textStatus}
       </div>
       <div class="card-actions">
+        <a class="btn btn-primary btn-sm" href="#/read?book=${encodeURIComponent(b.id)}">📖 فتح في القارئ</a>
         <label class="badge gray" style="cursor:pointer">المجال:
           <select class="book-category input" data-id="${b.id}" style="min-height:32px;padding:2px 6px;font-size:.78rem">
             ${Object.entries(CATEGORY_LABELS).map(([k, v]) =>
@@ -281,6 +266,7 @@
     if (!b) return;
     if (!confirm(`حذف الكتاب «${b.name}» نهائياً من مكتبتك المحلية؟`)) return;
     await Store.delete(Store.STORES.BOOKS, id);
+    await window.ILSExtract.deleteTexts(id);
     selectedIds = selectedIds.filter(x => x !== id);
     await Store.putSetting(SEL_KEY, selectedIds);
     await refresh();

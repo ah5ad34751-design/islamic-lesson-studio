@@ -24,7 +24,7 @@
         <p class="brand-slogan">من المصادر العلمية إلى الدروس والمحاضرات الموثقة</p>
       </div>
     </div>
-    <span class="phase-badge">المرحلة A</span>
+    <span class="phase-badge">المرحلة B</span>
   </header>
 
   <div id="overlay" class="overlay" hidden></div>
@@ -67,7 +67,8 @@
       <h3 class="section-title">حالة المشروع</h3>
       <div class="phase-box">
         <p><strong>مكتمل (المرحلة A):</strong> الواجهة، لوحة التحكم، مكتبة الكتب مع الرفع من الهاتف، التخزين المحلي الخاص.</p>
-        <p><strong>التالي (المرحلة B):</strong> استخراج النصوص من PDF وDOCX وEPUB، وقراءة الكتب داخل التطبيق.</p>
+        <p><strong>مكتمل (المرحلة B):</strong> استخراج النصوص من PDF وDOCX وEPUB، القارئ الداخلي، وOCR عربي للكتب المصورة.</p>
+        <p><strong>التالي (المرحلة C):</strong> البحث في نصوص كتبك وجمع المادة العلمية.</p>
       </div>
     </section>
 
@@ -210,7 +211,7 @@
 
     <!-- ============ أقسام المراحل اللاحقة (قيد البناء بصدق) ============ -->
     <section id="view-lecture" class="view" hidden><h2 class="view-title">إنشاء محاضرة</h2><div class="phase-box pending"><p>هذا القسم يُبنى في <strong>المرحلة E</strong> (بناء الدروس والمحاضرات). حالياً يمكنك إنشاء مشروع «محاضرة عامة / قصصية / خطبة» من صفحة <a href="#/new-lesson">إنشاء درس جديد</a>، وسيُعامل كمحاضرة في مراحل البناء.</p></div></section>
-    <section id="view-collect" class="view" hidden><h2 class="view-title">جمع المادة العلمية</h2><div class="phase-box pending"><p>محرك البحث داخل كتبك يُبنى في <strong>المرحلتين B وC</strong> بعد استخراج النصوص وفهرستها. لا نستبدل نصوصك الأصلية بأي ملخصات.</p></div></section>
+    <section id="view-collect" class="view" hidden><h2 class="view-title">جمع المادة العلمية</h2><div class="phase-box pending"><p>محرك البحث داخل كتبك يُبنى في <strong>المرحلة C</strong> بناء على النصوص المستخرجة في المرحلة B. لا نستبدل نصوصك الأصلية بأي ملخصات.</p></div></section>
     <section id="view-benefits" class="view" hidden><h2 class="view-title">مختبر الفوائد والنقول</h2><div class="phase-box pending"><p>مختبر الفوائد يُبنى في <strong>المرحلة D</strong>: استخراج الفوائد من نصوصك المعتمدة مع فصل صريح بين النص المنقول والتحليل.</p></div></section>
     <section id="view-evidence" class="view" hidden><h2 class="view-title">مكتبة الشواهد والقصص</h2><div class="phase-box pending"><p>تُبنى في <strong>المرحلة D</strong>. مبدأها الثابت: ميّز بين العثور على الرواية والحكم على صحتها، ولا تخترع التخريج ولا أرقام الصفحات.</p></div></section>
     <section id="view-axes" class="view" hidden><h2 class="view-title">بناء المحاور</h2><div class="phase-box pending"><p>اقتراح الخطة واعتمادها يُبنى في <strong>المرحلة E</strong>. ولن يبدأ جمع المادة قبل اعتمادك للخطة.</p></div></section>
@@ -226,6 +227,49 @@
       </div>
       <div id="archiveList" class="cards-list"></div>
       <p id="archiveEmpty" class="empty-msg">لا توجد مشاريع دروس محفوظة بعد.</p>
+    </section>
+
+    <!-- ============ قارئ الكتاب ============ -->
+    <section id="view-read" class="view" hidden>
+      <div class="reader-head">
+        <button id="readerBack" class="btn btn-ghost btn-sm">→ رجوع للمكتبة</button>
+        <div>
+          <h2 class="view-title" id="readerTitle">—</h2>
+          <p class="hint" id="readerSub"></p>
+        </div>
+      </div>
+
+      <div id="readerExtractPanel" class="phase-box" hidden>
+        <p id="readerExtractInfo"></p>
+        <div class="reader-extract-actions">
+          <button id="readerExtractAll" class="btn btn-primary btn-sm">📝 استخراج نص الكتاب كاملاً</button>
+          <div id="readerRangeRow" class="range-row">
+            <input type="text" id="readerRangeInput" class="input" inputmode="numeric" placeholder="مثال: 12-30" aria-label="نطاق الصفحات">
+            <button id="readerExtractRange" class="btn btn-secondary btn-sm">استخراج نطاق</button>
+          </div>
+        </div>
+        <div id="readerOcrRow" class="range-row" style="margin-top:8px">
+          <button id="readerOcrBtn" class="btn btn-secondary btn-sm">🔍 قراءة ضوئية OCR (عربي)</button>
+          <span class="hint">للكتب المصورة — بموافقتك، محلياً في متصفحك</span>
+        </div>
+        <div class="progress" id="readerProgress" hidden><div></div></div>
+        <p id="readerStatus" class="hint" hidden></p>
+      </div>
+
+      <div id="readerPageNav" class="reader-nav" hidden>
+        <button id="readerPrev" class="btn btn-secondary btn-sm">→ السابقة</button>
+        <div class="reader-page-box">
+          <span id="readerPageBadge" class="hint"></span>
+          <div>
+            <input type="number" id="readerPageInput" class="input" min="1" inputmode="numeric" aria-label="رقم الصفحة">
+            <span class="hint">من <span id="readerPageTotal">0</span></span>
+            <button id="readerGo" class="btn btn-ghost btn-sm">اذهب</button>
+          </div>
+        </div>
+        <button id="readerNext" class="btn btn-secondary btn-sm">التالية ←</button>
+      </div>
+
+      <article id="readerText" class="reader-text" lang="ar" dir="rtl"></article>
     </section>
 
     <!-- ============ الإعدادات ============ -->
@@ -263,6 +307,8 @@
   <div id="toast" class="toast" role="status" hidden></div>
 
   <script src="js/db.js"></script>
+  <script src="js/extract.js"></script>
+  <script src="js/reader.js"></script>
   <script src="js/library.js"></script>
   <script src="js/lessons.js"></script>
   <script src="js/app.js"></script>

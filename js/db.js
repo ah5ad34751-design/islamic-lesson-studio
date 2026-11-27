@@ -4,8 +4,8 @@
   'use strict';
 
   const DB_NAME = 'ils-db';
-  const DB_VERSION = 1;
-  const STORES = { BOOKS: 'books', LESSONS: 'lessons', SETTINGS: 'settings' };
+  const DB_VERSION = 2;
+  const STORES = { BOOKS: 'books', LESSONS: 'lessons', SETTINGS: 'settings', TEXTS: 'texts' };
 
   let dbPromise = null;
 
@@ -26,6 +26,9 @@
         }
         if (!db.objectStoreNames.contains(STORES.SETTINGS)) {
           db.createObjectStore(STORES.SETTINGS);
+        }
+        if (!db.objectStoreNames.contains(STORES.TEXTS)) {
+          db.createObjectStore(STORES.TEXTS, { keyPath: 'bookId' });
         }
       };
       req.onsuccess = () => resolve(req.result);

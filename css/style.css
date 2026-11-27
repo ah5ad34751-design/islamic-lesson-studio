@@ -225,6 +225,28 @@ textarea.input { resize: vertical; min-height: 80px; }
   z-index: 60; box-shadow: var(--shadow);
 }
 
+/* ---------- قارئ الكتاب ---------- */
+.reader-head { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+.reader-head .view-title { margin-bottom: 0; word-break: break-word; }
+.reader-extract-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.range-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.range-row .input { max-width: 160px; min-height: 40px; }
+.reader-nav {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 14px 0; flex-wrap: wrap;
+}
+.reader-page-box { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.reader-page-box > div { display: flex; align-items: center; gap: 8px; }
+.reader-page-box .input { width: 84px; min-height: 40px; text-align: center; }
+.reader-text {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 22px 20px; box-shadow: var(--shadow);
+  font-family: "Amiri", "Noto Naskh Arabic", serif;
+  font-size: 1.18rem; line-height: 2.2;
+  white-space: pre-wrap; word-break: break-word;
+  min-height: 300px;
+}
+
 /* ---------- شاشات أكبر ---------- */
 @media (min-width: 900px) {
   body { padding-bottom: 24px; }
