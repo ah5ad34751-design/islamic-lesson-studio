@@ -150,7 +150,8 @@
   Promise.all([window.ILSLibrary.init(), window.ILSLessons.init(), window.ILSCollect.init(),
     window.ILSBenefits.init(), window.ILSEvidence.init(),
     window.ILSPlanner.init(), window.ILSCompose.init(),
-    window.ILSQuestions.init(), window.ILSVersions.init(), window.ILSExporter.init()])
+    window.ILSQuestions.init(), window.ILSVersions.init(), window.ILSExporter.init(),
+    window.ILSReader.init()])
     .then(() => renderDashboard())
     .then(render)
     .catch(err => {

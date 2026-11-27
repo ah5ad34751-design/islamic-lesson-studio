@@ -125,16 +125,34 @@
 
   /* ================= تحميل المكتبات من CDN عند الحاجة ================= */
 
+  /* ================= تحميل المكتبات: محلياً من vendor/ أولاً ثم CDN احتياطاً ================= */
+
+  function injectScript(src) {
+    return new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error('تعذّر تحميل ' + src));
+      document.head.appendChild(s);
+    });
+  }
+
   let pdfjsPromise = null;
   function loadPdfJs() {
     /* في الاختبارات: التجاوز عبر window.ILSExtract.loadPdfJs يُحترم هنا أيضاً */
     if (window.ILSExtract && window.ILSExtract.loadPdfJs !== loadPdfJs) return Promise.resolve(window.ILSExtract.loadPdfJs());
     if (pdfjsPromise) return pdfjsPromise;
-    pdfjsPromise = import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.6.82/build/pdf.min.mjs').then(m => {
-      const lib = m.GlobalWorkerOptions ? m : window.pdfjsLib;
-      lib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.6.82/build/pdf.worker.min.mjs';
-      return lib;
-    });
+    const localBase = './vendor/pdfjs/';
+    const cdnBase = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.6.82/build/';
+    pdfjsPromise = import(localBase + 'pdf.min.mjs')
+      .then(m => ({ m, base: localBase }))
+      .catch(() => import(cdnBase + 'pdf.min.mjs').then(m => ({ m, base: cdnBase })))
+      .then(({ m, base }) => {
+        const lib = m.GlobalWorkerOptions ? m : window.pdfjsLib;
+        lib.GlobalWorkerOptions.workerSrc = base + 'pdf.worker.min.mjs';
+        return lib;
+      })
+      .catch(err => { pdfjsPromise = null; throw err; });
     return pdfjsPromise;
   }
 
@@ -142,13 +160,16 @@
   function loadJsZip() {
     if (window.ILSExtract && window.ILSExtract.loadJsZip !== loadJsZip) return Promise.resolve(window.ILSExtract.loadJsZip());
     if (jszipPromise) return jszipPromise;
-    jszipPromise = new Promise((resolve, reject) => {
-      const s = document.createElement('script');
-      s.src = 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js';
-      s.onload = () => resolve(window.JSZip);
-      s.onerror = () => { jszipPromise = null; reject(new Error('تعذر تحميل مكتبة فك الضغط من الإنترنت')); };
-      document.head.appendChild(s);
-    });
+    jszipPromise = (async () => {
+      try {
+        await injectScript('./vendor/jszip.min.js');
+        if (window.JSZip) return window.JSZip;
+        throw new Error('تحميل مجلد vendor وCDN فشلا معا');
+      } catch (e) {
+        await injectScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
+        return window.JSZip;
+      }
+    })().catch(err => { jszipPromise = null; throw err; });
     return jszipPromise;
   }
 
@@ -156,13 +177,16 @@
   function loadMammoth() {
     if (window.ILSExtract && window.ILSExtract.loadMammoth !== loadMammoth) return Promise.resolve(window.ILSExtract.loadMammoth());
     if (mammothPromise) return mammothPromise;
-    mammothPromise = new Promise((resolve, reject) => {
-      const s = document.createElement('script');
-      s.src = 'https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js';
-      s.onload = () => resolve(window.mammoth);
-      s.onerror = () => { mammothPromise = null; reject(new Error('تعذر تحميل مكتبة قراءة Word من الإنترنت')); };
-      document.head.appendChild(s);
-    });
+    mammothPromise = (async () => {
+      try {
+        await injectScript('./vendor/mammoth.browser.min.js');
+        if (window.mammoth) return window.mammoth;
+        throw new Error('تحميل مجلد vendor وCDN فشلا معا');
+      } catch (e) {
+        await injectScript('https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js');
+        return window.mammoth;
+      }
+    })().catch(err => { mammothPromise = null; throw err; });
     return mammothPromise;
   }
 
@@ -173,7 +197,7 @@
       const s = document.createElement('script');
       s.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
       s.onload = () => resolve(window.Tesseract);
-      s.onerror = () => { tesseractPromise = null; reject(new Error('تعذر تحميل مكتبة OCR من الإنترنت')); };
+      s.onerror = () => { tesseractPromise = null; reject(new Error('تعذّر تحميل مكتبة القارئ الضوئية OCR من الإنترنت. تحتاج هذه الميزة اتصالاً بالإنترنت في المرة الأولى فقط (لتنزيل المكتبة ونموذج اللغة العربية ~15 م.ب). إن كنت تستخدم VPN أو حاجب إعلانات فقد يمنعهما — أوقفهما مؤقتاً ثم أعد المحاولة. نص كتابك نفسه لا يُرفع إلى أي جهتة.')); };
       document.head.appendChild(s);
     });
     return tesseractPromise;

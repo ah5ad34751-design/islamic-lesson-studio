@@ -97,6 +97,8 @@
     setBusy(true);
     const bar = el('readerProgress'), barIn = bar.firstElementChild, status = el('readerStatus');
     bar.hidden = false; status.hidden = false;
+    status.textContent = ''; status.className = '';
+    let ok = false;
     try {
       doc = await extractBook(book, {
         from, to,
@@ -106,6 +108,7 @@
         }
       });
       page = doc.pages.length ? doc.pages[0].num : 1;
+      ok = true;
       toast(doc.status === 'full' ? 'اكتمل استخراج النص وحُفظ محلياً' : 'تم استخراج الجزء المطلوب — يمكنك استئناف الباقي لاحقاً');
     } catch (e) {
       status.textContent = 'فشل الاستخراج: ' + (e && e.message || e);
@@ -114,7 +117,8 @@
       busy = false;
       setBusy(false);
       render();
-      bar.hidden = true; status.hidden = true; status.className = '';
+      bar.hidden = true;
+      if (ok) { status.hidden = true; status.className = ''; }
     }
   }
 
@@ -137,6 +141,8 @@
     setBusy(true);
     const bar = el('readerProgress'), barIn = bar.firstElementChild, status = el('readerStatus');
     bar.hidden = false; status.hidden = false;
+    status.textContent = ''; status.className = '';
+    let ok = false;
     try {
       doc = await ocrBook(book, {
         from: range[0], to: range[1],
@@ -147,6 +153,7 @@
         onStatus: s => { status.textContent = s; }
       });
       page = doc.pages.length ? doc.pages[0].num : 1;
+      ok = true;
       toast('اكتملت القراءة الضوئية وحُفظ النص محلياً');
     } catch (e) {
       status.textContent = 'فشل OCR: ' + (e && e.message || e);
@@ -155,7 +162,8 @@
       busy = false;
       setBusy(false);
       render();
-      bar.hidden = true; status.hidden = true; status.className = '';
+      bar.hidden = true;
+      if (ok) { status.hidden = true; status.className = ''; }
     }
   }
 
