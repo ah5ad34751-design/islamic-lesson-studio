@@ -33,7 +33,8 @@
         lines.push(`<div class="line ok">✔ ${escapeHtml(record.name)} (${FORMATS[record.format]}، ${formatBytes(record.size)}) — تم الحفظ</div>`);
       } catch (e) {
         fail++;
-        lines.push(`<div class="line err">✖ ${escapeHtml(file.name)}: تعذر الحفظ (${escapeHtml(String(e && e.message || e))})</div>`);
+        const detail = String((e && (e.name ? e.name + ': ' : '') + e.message) || e);
+        lines.push(`<div class="line err">✖ ${escapeHtml(file.name)}: تعذر الحفظ (${escapeHtml(detail)}). جرّب: حدّث الصفحة من متصفحك ثم أعد المحاولة، وتأكد أنك لست في وضع التصفح الخاص.</div>`);
       }
     }
 

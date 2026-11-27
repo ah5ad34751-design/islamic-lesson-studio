@@ -9,10 +9,9 @@
 
   let dbPromise = null;
 
-  function openDB() {
-    if (dbPromise) return dbPromise;
-    dbPromise = new Promise((resolve, reject) => {
-      const req = indexedDB.open(DB_NAME, DB_VERSION);
+  function attemptOpen(version) {
+    return new Promise((resolve, reject) => {
+      const req = version ? indexedDB.open(DB_NAME, version) : indexedDB.open(DB_NAME);
       req.onupgradeneeded = () => {
         const db = req.result;
         if (!db.objectStoreNames.contains(STORES.BOOKS)) {
@@ -34,6 +33,15 @@
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
     });
+  }
+
+  /* فتح قاعدة البيانات مع تحمّل تعارض الإصدارات (صفحة قديمة مخبأة) */
+  function openDB() {
+    if (dbPromise) return dbPromise;
+    dbPromise = attemptOpen(DB_VERSION).catch(err => {
+      if (err && err.name === 'VersionError') return attemptOpen(undefined);
+      throw err;
+    });
     return dbPromise;
   }
 
@@ -49,6 +57,7 @@
   }
 
   const Store = {
+    STORES,
     async add(storeName, value) {
       const db = await openDB();
       return wrap(tx(db, storeName, 'readwrite').add(value));

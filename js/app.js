@@ -136,6 +136,12 @@
     .then(render)
     .catch(err => {
       console.error(err);
-      alert('تعذر تشغيل التخزين المحلي. تأكد من أن متصفحك لا يعمل في وضع التصفح الخاص.');
+      render();
+      const box = document.createElement('div');
+      box.className = 'phase-box pending';
+      box.innerHTML = '<strong>تعذر تشغيل التخزين المحلي</strong>: ' +
+        String((err && (err.name ? err.name + ': ' : '') + err.message) || err) +
+        '. جرّب: حدّث الصفحة، أغلق نوافذ المتصفح الأخرى لهذا الموقع، وتأكد أنك لست في وضع التصفح الخاص.';
+      document.getElementById('main').prepend(box);
     });
 })();
