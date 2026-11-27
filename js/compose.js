@@ -48,6 +48,7 @@
         if (!b) return;
         quotes.push({
           kind: 'benefit', id: b.id,
+          title: b.title || '',
           text: b.quoteText || '',
           context: '',
           source: {

@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=4">
+  <link rel="stylesheet" href="css/style.css?v=5">
 </head>
 <body>
   <header class="app-header">
@@ -24,7 +24,7 @@
         <p class="brand-slogan">من المصادر العلمية إلى الدروس والمحاضرات الموثقة</p>
       </div>
     </div>
-    <span class="phase-badge">المرحلة E</span>
+    <span class="phase-badge">المرحلة F</span>
   </header>
 
   <div id="overlay" class="overlay" hidden></div>
@@ -71,7 +71,8 @@
         <p><strong>مكتمل (المرحلة C):</strong> محرك بحث عربي في نصوص كتبك (كلمة، عبارة حرفية، مشتقات، مصطلحات قريبة، موضوع) مع النص الأصلي والقفز للقارئ.</p>
         <p><strong>مكتمل (المرحلة D):</strong> مختبر الفوائد (7 أنواع، عرض فردي، اعتماد/تعديل/رفض/بحث داعم) ومكتبة الشواهد بستة أقسام ونظام تحقيق بـ10 قواعد ملزمة يمنع النقل بلا موضع حقيقي.</p>
         <p><strong>مكتمل (المرحلة E):</strong> اقتراح الخطة واعتمادها، إدارة المحاور (إضافة/حذف/ترتيب بأزرار مناسبة للهاتف)، وبناء الدرس الكامل من الخطة المعتمدة والفوائد والشواهد المعتمدة فقط، مع تمييز كلام المعدّ عن النقول الموثقة بمصادرها.</p>
-        <p><strong>التالي (المرحلة F):</strong> مولد الأسئلة (7 أنواع) ونسخ الجمهور الخمس.</p>
+        <p><strong>مكتمل (المرحلة F):</strong> مولد أسئلة بسبعة أنواع (فهم، تدبر، نقاش، تطبيقي، اختيار من متعدد، صح/خطأ، مراجعة) مشتق من محتوى درسك الفعلي فقط، ونسخ الجمهور الخمس (المدرس، الطلاب، المحاضرة العامة، المختصرة، المراجعة) محفوظة في سجل الدرس.</p>
+        <p><strong>التالي (المرحلة G):</strong> التصدير إلى Word وPDF وTXT بالقوالب الخمسة وتقرير التقييم العلمي.</p>
       </div>
     </section>
 
@@ -458,7 +459,43 @@
         <div id="writePreview" class="lesson-doc" hidden></div>
       </div>
     </section>
-    <section id="view-qa" class="view" hidden><h2 class="view-title">الأسئلة والأنشطة</h2><div class="phase-box pending"><p>مولد الأسئلة المرتبط بمحتوى درسك الفعلي يُبنى في <strong>المرحلة F</strong>.</p></div></section>
+    <section id="view-qa" class="view" hidden>
+      <h2 class="view-title">الأسئلة والأنشطة</h2>
+      <p class="hint">يولّد النظام أسئلة من محتوى درسك الفعلي فقط (محاورك المعتمدة، نقولك، فوائدك) بسبعة أنواع، وأنت تحذف ما لا تريده وتعتمد الباقي. ثم تولّد نسخ الجمهور الخمس من الدرس المبني نفسه.</p>
+      <div id="qaEmpty" class="phase-box pending"><p>لا يوجد درس مبني بعد. ابنِ درساً أولاً من <a href="#/write">كتابة الدرس</a> ثم عد إلى هنا.</p></div>
+      <div id="qaBody" hidden>
+        <label class="field"><span class="field-label">اختر الدرس المبني *</span>
+          <select id="qaLesson" class="input"></select></label>
+
+        <h3 class="section-title">✨ الأسئلة التعليمية (7 أنواع)</h3>
+        <div class="form-actions">
+          <button type="button" id="qaGenerateBtn" class="btn btn-primary btn-lg">✨ توليد الأسئلة من الدرس</button>
+          <button type="button" id="qaSaveBtn" class="btn btn-secondary">💾 حفظ دون اعتماد</button>
+          <button type="button" id="qaApproveBtn" class="btn btn-primary">✔ اعتماد الأسئلة</button>
+        </div>
+        <p id="qaMsg" class="form-msg" role="status"></p>
+        <div id="qaList" class="cards-list"></div>
+
+        <h3 class="section-title">📦 نسخ الجمهور الخمس</h3>
+        <div id="versionSavedState" class="card" style="margin-bottom:12px"></div>
+        <div id="versionBody">
+          <label class="field"><span class="field-label">اختر النسخة</span>
+            <select id="qaVersion" class="input">
+              <option value="teacher">أ. نسخة المدرس — تفصيل علمي كامل مع المصادر</option>
+              <option value="students">ب. نسخة الطلاب — لغة مبسطة ونقاط واضحة</option>
+              <option value="lecture">ج. نسخة المحاضرة العامة — صياغة سلسة وانتقالات</option>
+              <option value="brief">د. نسخة مختصرة — ملخص مركز</option>
+              <option value="review">هـ. نسخة المراجعة — عناوين وأسئلة ونقاط</option>
+            </select></label>
+          <div class="form-actions">
+            <button type="button" id="versionBuildBtn" class="btn btn-primary btn-lg">📦 توليد النسخة</button>
+            <button type="button" id="versionSaveBtn" class="btn btn-secondary" hidden>💾 حفظ النسخة</button>
+          </div>
+          <p id="versionMsg" class="form-msg" role="status"></p>
+          <div id="versionPreview" class="lesson-doc" hidden></div>
+        </div>
+      </div>
+    </section>
     <section id="view-export" class="view" hidden><h2 class="view-title">إخراج الملفات</h2><div class="phase-box pending"><p>التصدير إلى Word وPDF وTXT مع القوالب الخمسة يُبنى في <strong>المرحلة G</strong>.</p></div></section>
 
     <!-- ============ أرشيف الدروس ============ -->
@@ -533,7 +570,7 @@
         <p>لا يعتمد المشروع على أي خدمة مدفوعة في المراحل المنجزة.</p>
       </div>
       <h3 class="section-title">عن التطبيق</h3>
-      <p class="hint">مصنع الدروس والمحاضرات — نسخة المرحلة E. انظر <a href="https://github.com/ah5ad34751-design/islamic-lesson-studio" target="_blank" rel="noopener">مستودع المشروع</a> لخطة المراحل B إلى H.</p>
+      <p class="hint">مصنع الدروس والمحاضرات — نسخة المرحلة F. انظر <a href="https://github.com/ah5ad34751-design/islamic-lesson-studio" target="_blank" rel="noopener">مستودع المشروع</a> لخطة المراحل B إلى H.</p>
     </section>
 
   </main>
@@ -548,18 +585,20 @@
 
   <div id="toast" class="toast" role="status" hidden></div>
 
-  <script src="js/db.js?v=6"></script>
-  <script src="js/extract.js?v=6"></script>
-  <script src="js/search.js?v=6"></script>
-  <script src="js/reader.js?v=6"></script>
-  <script src="js/library.js?v=6"></script>
-  <script src="js/collect.js?v=6"></script>
-  <script src="js/verify.js?v=6"></script>
-  <script src="js/benefits.js?v=6"></script>
-  <script src="js/evidence.js?v=6"></script>
-  <script src="js/planner.js?v=6"></script>
-  <script src="js/compose.js?v=6"></script>
-  <script src="js/lessons.js?v=6"></script>
-  <script src="js/app.js?v=6"></script>
+  <script src="js/db.js?v=7"></script>
+  <script src="js/extract.js?v=7"></script>
+  <script src="js/search.js?v=7"></script>
+  <script src="js/reader.js?v=7"></script>
+  <script src="js/library.js?v=7"></script>
+  <script src="js/collect.js?v=7"></script>
+  <script src="js/verify.js?v=7"></script>
+  <script src="js/benefits.js?v=7"></script>
+  <script src="js/evidence.js?v=7"></script>
+  <script src="js/planner.js?v=7"></script>
+  <script src="js/compose.js?v=7"></script>
+  <script src="js/questions.js?v=7"></script>
+  <script src="js/versions.js?v=7"></script>
+  <script src="js/lessons.js?v=7"></script>
+  <script src="js/app.js?v=7"></script>
 </body>
 </html>

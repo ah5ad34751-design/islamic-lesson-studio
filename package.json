@@ -4,7 +4,7 @@
   "description": "مصنع الدروس والمحاضرات — من المصادر العلمية إلى الدروس والمحاضرات الموثقة",
   "private": true,
   "scripts": {
-    "test": "node tests/run.js && node tests/fixtures-gen.js && node tests/extract.test.mjs && node tests/upload.test.mjs && node tests/search.test.mjs && node tests/benefits.test.mjs && node tests/plan.test.mjs",
+    "test": "node tests/run.js && node tests/fixtures-gen.js && node tests/extract.test.mjs && node tests/upload.test.mjs && node tests/search.test.mjs && node tests/benefits.test.mjs && node tests/plan.test.mjs && node tests/questions.test.mjs",
     "serve": "python3 -m http.server 8080"
   },
   "license": "MIT",
